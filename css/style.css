@@ -1056,3 +1056,66 @@ textarea { resize: vertical; min-height: 90px; }
 @media (max-width: 480px) {
   .home-workflow-grid { grid-template-columns: 1fr; }
 }
+
+#site-footer {
+  position:relative; isolation:isolate; overflow:hidden; padding:54px 0 0;
+  background:#02040b; color:#bcc7df; scroll-margin-top:78px;
+  --color-ink-soft:#bcc7df; --color-ink-faint:#a4b1cc;
+}
+#site-footer::after {
+  content:""; position:absolute; inset:0; pointer-events:none; mix-blend-mode:screen;
+  background:radial-gradient(190px circle at var(--glow-x,-500px) var(--glow-y,0px),#568aff70,transparent),
+    linear-gradient(118deg,transparent calc(var(--beam,58%) - 16%),#315cff22 calc(var(--beam,58%) - 4%),#3d6bff66 var(--beam,58%),#2455f52b calc(var(--beam,58%) + 2%),transparent calc(var(--beam,58%) + 12%));
+}
+#site-footer .footer-col h4 {color:#90aeff;border-bottom:1px solid #4164bb66;padding-bottom:14px}
+#site-footer .footer-bottom {border-color:#4164bb66;color:#acbbd6;margin-top:32px}
+#site-footer .footer-bottom a {color:#c2d1ed}
+#site-footer .footer-col a:hover,#site-footer button:hover {color:white;text-decoration:underline}
+#site-footer button {background:none;color:#b7c2d6;font:inherit;font-size:14px;cursor:pointer;border:none;padding:0}
+#site-footer .footer-grid > * {min-width:0;overflow-wrap:anywhere}
+#site-footer .footer-contact-info a {display:block!important}
+#site-footer .beam-word {display:flex;justify-content:center;line-height:1;height:.79em;font-weight:800;letter-spacing:-.065em;user-select:none;margin-top:.12em;padding-right:.065em}
+#site-footer .beam-word span {flex:none;cursor:pointer;color:transparent;background:linear-gradient(#3962d1,#102469 68%,#060b22);background-clip:text;-webkit-background-clip:text}
+@media(prefers-reduced-motion:no-preference) {
+  #site-footer .beam-word span {transition:transform .32s ease}
+  #site-footer .beam-word span:hover {transform:translateY(-.04em)}
+  #site-footer.beam-ready .footer-grid > *, #site-footer.beam-ready .beam-word {animation:beam-arrive .7s ease-out backwards}
+  #site-footer.beam-ready .beam-word {animation-delay:.18s}
+  @keyframes beam-arrive {from {opacity:0;transform:translateY(26px)}}
+}
+
+#site-header {
+  width:100%; max-width:1024px; margin:auto; border:1px solid transparent;
+  background:white; border-radius:10px; backdrop-filter:none;
+}
+#site-header .nav-bar {min-height:56px;padding:6px 16px;gap:10px;overflow:visible}
+#site-header .nav-link {padding:9px 8px;font-size:13px}
+#site-header .nav-cta {padding:9px 14px;font-size:13px;border-radius:9px}
+#site-header .nav-item:last-child .dropdown {left:auto;right:0}
+#site-header.floating {
+  top:16px;max-width:896px;background:rgba(255,255,255,.88);
+  backdrop-filter:blur(18px);border-color:#dfe3ee;box-shadow:0 6px 22px #17235115;
+}
+#site-header.floating .nav-bar {padding-inline:9px}
+.menu-switch {display:none}
+@media(prefers-reduced-motion:no-preference){
+  #site-header {transition:top .3s,max-width .3s,background .3s,box-shadow .3s}
+  #site-header .nav-bar {transition:padding .3s}
+  .menu-switch span::before,.menu-switch span::after {transition:transform .3s}
+}
+@media(max-width:899px){
+  #site-header,#site-header.floating {top:0;border-radius:0;backdrop-filter:none;background:white}
+  #site-header .nav-bar {padding-inline:10px}
+  #site-header .nav-cta {margin-left:auto}
+  .menu-switch {display:grid;place-items:center;order:3;background:white;border:1px solid #dfe3ee;border-radius:9px;width:40px;height:40px;cursor:pointer}
+  .menu-switch span::before,.menu-switch span::after {content:"";display:block;width:18px;height:2px;background:#141331;transform:translateY(-4px)}
+  .menu-switch span::after {transform:translateY(2px)}
+  .expanded .menu-switch span::before {transform:translateY(1px) rotate(45deg)}
+  .expanded .menu-switch span::after {transform:translateY(-1px) rotate(-45deg)}
+  #site-header .main-nav {display:none}
+  #site-header.expanded .main-nav {display:block;position:fixed;inset:58px 0 0;background:white;overflow:auto;padding:16px}
+  body:has(#site-header.expanded) {overflow:hidden}
+  #site-header .nav-link {font-size:16px;justify-content:space-between;padding:14px}
+  #site-header .dropdown {position:static;max-height:none;box-shadow:none;border:none;padding:0 14px;background:#f5f6ff}
+}
+@media(max-width:375px){#site-header .brand-name {display:none}}

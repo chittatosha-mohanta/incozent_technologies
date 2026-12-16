@@ -9,75 +9,45 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
 <link rel="stylesheet" href="css/style.css?v=6">
+<link rel="stylesheet" href="concept.css">
+<link rel="stylesheet" href="india.css">
 </head>
 <body>
 
 <header class="site-header" id="site-header"></header>
 
 <!-- ============ HERO ============ -->
-<section class="hero">
-  <div class="container hero-grid">
-    <div class="hero-content">
-      <div class="hero-badge">
-        <span class="hero-badge-dot"></span> Real-World Multimodal AI Datasets
-      </div>
-      <h1 class="hero-title"><span>Real-World Data for the Next Generation of AI</span></h1>
-      <p class="hero-sub">Consented images, videos and real-world datasets collected around the requirements of AI, computer vision, robotics, identity, autonomous systems and multimodal AI companies.</p>
-      <div class="cta-row">
-        <a href="request-dataset.html" class="btn btn-primary">Request a Dataset</a>
-        <a href="contact.html" class="btn btn-secondary">Discuss a Custom Collection</a>
-      </div>
-      <p class="hero-note">From collection planning and participant recruitment to annotation, quality control, privacy review and delivery, we build data programs around your model requirements.</p>
+<section class="intro">
+  <div class="copy">
+    <div class="kicker">Multimodal AI datasets</div>
+    <h1>Real-world data<br>for the next<br><em>generation of AI.</em></h1>
+    <p>Build your model with consented images, video and sensor data collected and annotated to your specifications.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="request-dataset.html">Request a Dataset &nbsp; ↗</a>
+      <a class="explore" href="#capabilities">Explore solutions ↓</a>
     </div>
-    <div class="hero-visual">
-      <div class="hero-image-wrapper">
-        <img src="assets/hero_data_pipeline.jpg" alt="Incozent AI Data Infrastructure & Multimodal Pipeline" class="hero-data-img" width="560" height="420" loading="eager">
-        <div class="hero-stat-pill pill-top">
-          <i class="fa-solid fa-brain"></i>
-          <div>
-            <div class="stat-value">Multimodal Pipelines</div>
-            <div class="stat-label">Vision • Biometrics • Lidar</div>
-          </div>
-        </div>
-        <div class="hero-stat-pill pill-bottom">
-          <i class="fa-solid fa-shield-halved" style="color:var(--color-primary);"></i>
-          <div>
-            <div class="stat-value">99.8% Quality Checked</div>
-            <div class="stat-label">GDPR &amp; Consent Compliant</div>
-          </div>
-        </div>
-      </div>
+  </div>
+  <div class="visual">
+    <canvas aria-label="Interactive rotating point cloud"></canvas>
+    <div class="modes" role="group" aria-label="Point cloud shape">
+      <button aria-pressed="true">Flow</button><button aria-pressed="false">Sphere</button><button aria-pressed="false">Wave</button>
+      <button id="pause" aria-label="Pause animation">Ⅱ</button>
     </div>
   </div>
 </section>
-
-<!-- ============ WHAT WE DO ============ -->
-<section class="section">
-  <div class="container">
-    <div class="section-head" style="max-width:640px;">
-      <span class="eyebrow">What We Do</span>
-      <h2 class="section-heading">Real-World Data Infrastructure for AI</h2>
-    </div>
-    <div class="two-col" style="align-items:center;">
-      <ul class="stack-list">
-        <li><i class="fa-solid fa-check"></i>Design collection programs around model requirements</li>
-        <li><i class="fa-solid fa-check"></i>Coordinate participants, environments, devices and activities</li>
-        <li><i class="fa-solid fa-check"></i>Deliver curated, annotated and quality-controlled datasets</li>
-      </ul>
-      <div>
-        <div class="workflow-strip" id="home-workflow"></div>
-        <a href="how-it-works.html" class="card-link" style="display:inline-block; margin-top:18px; font-weight:700; color:var(--color-primary);">View the Full Workflow <i class="fa-solid fa-arrow-right"></i></a>
-      </div>
-    </div>
-  </div>
-</section>
-
+<div class="process">
+  <a href="how-it-works.html">Collection</a><span>→</span>
+  <a href="how-it-works.html">Annotation</a><span>→</span>
+  <a href="data-quality.html">Quality control</a><span>→</span>
+  <a href="privacy-consent.html">Privacy review</a><span>→</span>
+  <a href="sample-deliverables.html">Delivery</a>
+</div>
 <!-- ============ DATA CAPABILITIES ============ -->
-<section class="section section--alt">
+<section id="capabilities" class="section section--alt">
   <div class="container">
     <div class="section-head">
-      <span class="eyebrow">Capabilities</span>
-      <h2 class="section-heading">Data Capabilities</h2>
+
+      <h2 class="section-heading">Explore our datasets</h2>
       <p class="section-sub">Custom collection programs designed around the requirements of your model.</p>
     </div>
     <div class="grid grid-3" id="capabilities-grid"></div>
@@ -85,108 +55,104 @@
 </section>
 
 <!-- ============ CORE CUSTOMER PROBLEMS ============ -->
-<section class="section">
+<section class="section" id="why-teams" aria-label="Why teams work with us">
   <div class="container">
     <div class="section-head section-head--center">
       <span class="eyebrow">Why Teams Work With Us</span>
       <h2 class="section-heading">Built for AI Teams That Need Real-World Data</h2>
     </div>
-    <div class="grid grid-4">
-      <div class="card problem-card">
+    <div class="deck">
+      <div class="reason">
         <h3>Data Does Not Match the Model</h3>
         <p>Public datasets may not reflect the customer's target users, devices, geography or environment.</p>
       </div>
-      <div class="card problem-card">
+      <div class="reason">
         <h3>Sensitive Data Requires Careful Planning</h3>
         <p>Facial, biometric and human data require defined purposes, consent processes and controlled handling.</p>
       </div>
-      <div class="card problem-card">
+      <div class="reason">
         <h3>Operational Complexity Slows Projects</h3>
         <p>Recruitment, collection, metadata, annotation and quality control must work together.</p>
       </div>
-      <div class="card problem-card">
+      <div class="reason">
         <h3>Large Projects Should Not Start With Guesswork</h3>
         <p>A pilot helps customers validate the methodology before scaling.</p>
       </div>
+    </div>
+    <div class="deck-controls">
+      <button aria-label="Previous card">‹</button>
+      <output aria-live="polite"></output>
+      <button aria-label="Next card">›</button>
     </div>
   </div>
 </section>
 
 <!-- ============ FEATURED SOLUTIONS ============ -->
-<section class="section section--alt">
+<section class="section section--alt" id="programs">
   <div class="container">
     <div class="section-head">
       <span class="eyebrow">Featured Solutions</span>
       <h2 class="section-heading">Priority Data Programs</h2>
     </div>
-    <div class="feature-row" id="featured-solutions"></div>
-    <div class="card" style="margin-top:22px; display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap;">
-      <div>
-        <span class="tag" style="color:var(--color-accent); font-weight:700; font-size:12.5px; text-transform:uppercase;">Also Available</span>
-        <h3 style="font-size:18px; margin-top:6px;">Autonomous Driving Data</h3>
-        <p style="color:var(--color-ink-soft); font-size:14.5px; margin-top:4px;">Real-world driving and road-environment data for perception, planning and driver-monitoring systems.</p>
-      </div>
-      <a href="solutions/autonomous-driving.html" class="btn btn-secondary">Discuss Driving Data</a>
+    <div class="program-layout">
+      <div class="program-view" aria-live="polite" id="program-view"></div>
+      <div class="program-list"></div>
     </div>
   </div>
 </section>
 
 <!-- ============ FACIAL & BIOMETRIC DATA ============ -->
-<section class="section">
-  <div class="container">
-    <div class="two-col">
-      <div>
-        <span class="eyebrow">High-Value Capability</span>
-        <h2 class="section-heading" style="font-size:32px;">Custom Facial &amp; Biometric Data Collection</h2>
-        <p class="section-sub mt-0">We can design participant-based collection programs around customer-defined requirements, including capture conditions, devices, activities, demographic targets, consent procedures and delivery specifications.</p>
-        <div class="notice-box" style="margin-top:24px;">
-          <i class="fa-solid fa-circle-info"></i>
-          <span>Custom collection is available based on project requirements. No public biometric upload is required through this website.</span>
-        </div>
-        <a href="solutions/facial-biometric-data.html" class="btn btn-primary" style="margin-top:24px;">Discuss Facial Data Collection</a>
-      </div>
-      <div class="grid grid-2" id="facial-categories" style="align-content:start;"></div>
-    </div>
-  </div>
-</section>
+
 
 <!-- ============ INDUSTRY APPLICATIONS ============ -->
-<section class="section section--alt">
+<section id="industry-applications" aria-labelledby="industry-title">
   <div class="container">
-    <div class="section-head section-head--center">
-      <span class="eyebrow">Who We Serve</span>
-      <h2 class="section-heading">Industry Applications</h2>
-    </div>
-    <div class="grid grid-4" id="industries-grid"></div>
+    <h2 id="industry-title">Industry Applications</h2>
+    <p>Explore how teams use real-world data to train and test AI systems.</p>
+    <div id="industries-grid"></div>
   </div>
 </section>
 
 <!-- ============ INDIA-FIRST ============ -->
-<section class="section">
-  <div class="container">
-    <div class="india-section">
-      <div>
-        <span class="eyebrow">Geography</span>
-        <h2>India-First Real-World Data Collection</h2>
-        <p>India offers a broad range of demographic, cultural, environmental, urban, rural, mobility and device conditions. We are building collection capabilities around customer-defined requirements in India, with future expansion designed into the operating model.</p>
-      </div>
-      <div class="india-stats">
-        <div class="india-stat"><span>Approach</span><strong>Customer-defined project specifications</strong></div>
-        <div class="india-stat"><span>Coverage Model</span><strong>India-first, built for future expansion</strong></div>
-        <div class="india-stat"><span>Validation</span><strong>Every scaled project begins with a pilot</strong></div>
+<section class="fcb-section" id="india-first">
+  <div class="fcb-banner">
+    <div class="fcb-blinds" aria-hidden="true"><canvas class="gradient-blinds-canvas"></canvas></div>
+    <div class="fcb-scrim"></div>
+    <div class="fcb-copy">
+      <p class="fcb-eyebrow"><span class="fcb-eyebrowRule"></span>Geography</p>
+      <h2 class="fcb-heading">India-First Real-World Data Collection</h2>
+      <p class="fcb-body">We design collections around your target communities, devices and environments across urban and rural India. Each project starts with a pilot to validate your requirements before scaling in India or expanding to new regions.</p>
+      <div class="fcb-actions">
+        <a class="fcb-primary" href="pilot-program.html">Start a Pilot <span aria-hidden="true">→</span></a>
+        <a class="fcb-secondary" href="request-dataset.html">Request a Dataset</a>
       </div>
     </div>
   </div>
 </section>
 
 <!-- ============ HOW IT WORKS ============ -->
-<section class="section section--alt">
+<section class="section" id="workflow-board">
   <div class="container">
     <div class="section-head section-head--center">
       <span class="eyebrow">Process</span>
       <h2 class="section-heading">How It Works</h2>
     </div>
-    <div class="grid home-workflow-grid" id="how-it-works-mini"></div>
+    <div class="pinboard"><svg class="route" aria-hidden="true" ><path/></svg><article><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M16 3a1 1 0 0 1 .117 1.993l-.117 .007v4.764l1.894 3.789a1 1 0 0 1 .1 .331l.006 .116v2a1 1 0 0 1 -.883 .993l-.117 .007h-4v4a1 1 0 0 1 -1.993 .117l-.007 -.117v-4h-4a1 1 0 0 1 -.993 -.883l-.007 -.117v-2a1 1 0 0 1 .06 -.34l.046 -.107l1.894 -3.791v-4.762a1 1 0 0 1 -.117 -1.993l.117 -.007h8z" />
+  </svg>
+ <div><span>01</span><h3>Define Requirements</h3><p>Tell us what your model needs, including target environments, sample counts and acceptance criteria.</p></div></article><article><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M16 3a1 1 0 0 1 .117 1.993l-.117 .007v4.764l1.894 3.789a1 1 0 0 1 .1 .331l.006 .116v2a1 1 0 0 1 -.883 .993l-.117 .007h-4v4a1 1 0 0 1 -1.993 .117l-.007 -.117v-4h-4a1 1 0 0 1 -.993 -.883l-.007 -.117v-2a1 1 0 0 1 .06 -.34l.046 -.107l1.894 -3.791v-4.762a1 1 0 0 1 -.117 -1.993l.117 -.007h8z" />
+  </svg>
+ <div><span>02</span><h3>Design the Collection</h3><p>We plan participant recruitment, devices, consent and capture instructions around your brief.</p></div></article><article><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M16 3a1 1 0 0 1 .117 1.993l-.117 .007v4.764l1.894 3.789a1 1 0 0 1 .1 .331l.006 .116v2a1 1 0 0 1 -.883 .993l-.117 .007h-4v4a1 1 0 0 1 -1.993 .117l-.007 -.117v-4h-4a1 1 0 0 1 -.993 -.883l-.007 -.117v-2a1 1 0 0 1 .06 -.34l.046 -.107l1.894 -3.791v-4.762a1 1 0 0 1 -.117 -1.993l.117 -.007h8z" />
+  </svg>
+ <div><span>03</span><h3>Run a Pilot</h3><p>Review a small sample with your team and refine the collection plan before scaling.</p></div></article><article><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M16 3a1 1 0 0 1 .117 1.993l-.117 .007v4.764l1.894 3.789a1 1 0 0 1 .1 .331l.006 .116v2a1 1 0 0 1 -.883 .993l-.117 .007h-4v4a1 1 0 0 1 -1.993 .117l-.007 -.117v-4h-4a1 1 0 0 1 -.993 -.883l-.007 -.117v-2a1 1 0 0 1 .06 -.34l.046 -.107l1.894 -3.791v-4.762a1 1 0 0 1 -.117 -1.993l.117 -.007h8z" />
+  </svg>
+ <div><span>04</span><h3>Collect &amp; QC</h3><p>We collect and annotate the data, then check quality, completeness and metadata.</p></div></article><article><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M16 3a1 1 0 0 1 .117 1.993l-.117 .007v4.764l1.894 3.789a1 1 0 0 1 .1 .331l.006 .116v2a1 1 0 0 1 -.883 .993l-.117 .007h-4v4a1 1 0 0 1 -1.993 .117l-.007 -.117v-4h-4a1 1 0 0 1 -.993 -.883l-.007 -.117v-2a1 1 0 0 1 .06 -.34l.046 -.107l1.894 -3.791v-4.762a1 1 0 0 1 -.117 -1.993l.117 -.007h8z" />
+  </svg>
+ <div><span>05</span><h3>Deliver the Dataset</h3><p>Receive the reviewed files, annotations and metadata in your agreed format.</p></div></article></div>
     <div class="text-center" style="margin-top:30px;">
       <a href="how-it-works.html" class="btn btn-secondary">View the Full Workflow</a>
     </div>
@@ -194,30 +160,30 @@
 </section>
 
 <!-- ============ QUALITY + PRIVACY ============ -->
-<section class="section">
-  <div class="container">
-    <div class="grid grid-2">
+<section class="section" id="quality-privacy">
+  <div class="comparison-frame">
+    <div class="comparison-body">
       <div class="panel">
         <h3><i class="fa-solid fa-magnifying-glass-chart"></i>Data Quality</h3>
         <ul class="check-list">
-          <li><i class="fa-solid fa-circle-check"></i>Collection validation</li>
-          <li><i class="fa-solid fa-circle-check"></i>Data completeness checks</li>
-          <li><i class="fa-solid fa-circle-check"></i>Duplicate detection</li>
-          <li><i class="fa-solid fa-circle-check"></i>Annotation review</li>
-          <li><i class="fa-solid fa-circle-check"></i>Metadata validation</li>
-          <li><i class="fa-solid fa-circle-check"></i>Final delivery review</li>
+          <li><i class="fa-solid fa-check"></i>Collection validation</li>
+          <li><i class="fa-solid fa-check"></i>Data completeness checks</li>
+          <li><i class="fa-solid fa-check"></i>Duplicate detection</li>
+          <li><i class="fa-solid fa-check"></i>Annotation review</li>
+          <li><i class="fa-solid fa-check"></i>Metadata validation</li>
+          <li><i class="fa-solid fa-check"></i>Final delivery review</li>
         </ul>
         <a href="data-quality.html" class="card-link">Learn About Data Quality <i class="fa-solid fa-arrow-right"></i></a>
       </div>
       <div class="panel">
         <h3><i class="fa-solid fa-user-shield"></i>Privacy and Consent</h3>
         <ul class="check-list">
-          <li><i class="fa-solid fa-circle-check"></i>Defined purpose</li>
-          <li><i class="fa-solid fa-circle-check"></i>Participant consent</li>
-          <li><i class="fa-solid fa-circle-check"></i>Data minimization</li>
-          <li><i class="fa-solid fa-circle-check"></i>Access control</li>
-          <li><i class="fa-solid fa-circle-check"></i>Retention &amp; deletion rules</li>
-          <li><i class="fa-solid fa-circle-check"></i>Project-specific privacy review</li>
+          <li><i class="fa-solid fa-check"></i>Defined purpose</li>
+          <li><i class="fa-solid fa-check"></i>Participant consent</li>
+          <li><i class="fa-solid fa-check"></i>Data minimization</li>
+          <li><i class="fa-solid fa-check"></i>Access control</li>
+          <li><i class="fa-solid fa-check"></i>Retention &amp; deletion rules</li>
+          <li><i class="fa-solid fa-check"></i>Project-specific privacy review</li>
         </ul>
         <a href="privacy-consent.html" class="card-link">Read Our Privacy Approach <i class="fa-solid fa-arrow-right"></i></a>
       </div>
@@ -225,24 +191,11 @@
   </div>
 </section>
 
-<!-- ============ PILOT PROGRAM ============ -->
-<section class="section section--alt">
-  <div class="container text-center">
-    <span class="eyebrow">Reduce Risk</span>
-    <h2 class="section-heading" style="margin:0 auto;">Validate Before You Scale</h2>
-    <p class="section-sub" style="margin:16px auto 0;">Start with a small pilot to evaluate collection methodology, participant handling, metadata, annotation, quality control and delivery format before expanding the project.</p>
-    <div class="cta-row" style="justify-content:center; margin-top:28px;">
-      <a href="pilot-program.html" class="btn btn-primary">Start a Pilot</a>
-    </div>
-  </div>
-</section>
-
-<!-- ============ FINAL CTA ============ -->
-<section class="section">
+<section class="section" id="start-project" style="padding-top:0; scroll-margin-top:100px;">
   <div class="container">
     <div class="cta-banner">
       <h2>Tell Us What Data Your AI System Needs</h2>
-      <p>Share your technical requirements and we will help determine the appropriate collection approach.</p>
+      <p>Share your requirements for a custom dataset, or start with a small pilot to check collection methods, annotation quality and delivery format before you scale.</p>
       <div class="cta-row">
         <a href="request-dataset.html" class="btn btn-primary">Request a Dataset</a>
         <a href="pilot-program.html" class="btn btn-outline-light">Start a Pilot</a>
@@ -257,5 +210,7 @@
 <script src="content/solutions-data.js?v=3"></script>
 <script src="js/layout.js?v=5"></script>
 <script src="js/home.js?v=4"></script>
+<script src="concept.js?v=8"></script>
+<script type="module" src="india.js"></script>
 </body>
 </html>
