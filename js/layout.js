@@ -33,6 +33,7 @@
         <span class="brand-mark"><img src="${pfx}assets/logo_mark_white.png" alt="" class="brand-mark-img"></span>
         <span class="brand-name">${cfg.name}</span>
       </a>
+      <button class="menu-switch" aria-label="Navigation menu" aria-expanded="false" aria-controls="primary-nav"><span></span></button>
       <nav id="primary-nav" class="main-nav" aria-label="Main navigation">
         ${groups.map(([label, links]) => `
           <details class="nav-item">
@@ -47,7 +48,22 @@
   function bindNavigation(header) {
     const nav = header.querySelector(".main-nav");
     const groups = [...nav.querySelectorAll("details")];
+    const toggle = header.querySelector(".menu-switch");
+    const mobile = matchMedia("(max-width: 899px)");
+    function updateHeader() {
+      header.classList.toggle("floating", window.scrollY > 10);
+    }
+    updateHeader();
+    window.addEventListener("scroll", updateHeader, {passive:true});
+    toggle.onclick = () => {
+      const open = header.classList.toggle("expanded");
+      toggle.setAttribute("aria-expanded", String(open));
+      if (!open) close();
+    };
+    mobile.addEventListener("change", close);
     function close() {
+      header.classList.remove("expanded");
+      toggle.setAttribute("aria-expanded", "false");
       groups.forEach(group => { group.open = false; });
     }
     groups.forEach(group => {
@@ -56,13 +72,13 @@
         groups.forEach(other => { if (other !== group) other.open = false; });
       }
       group.addEventListener("pointerenter", event => {
-        if (event.pointerType !== "mouse") return;
+        if (mobile.matches || event.pointerType !== "mouse") return;
         clearTimeout(leaveTimer);
         closeOthers();
         group.open = true;
       });
       group.addEventListener("pointerleave", event => {
-        if (event.pointerType !== "mouse") return;
+        if (mobile.matches || event.pointerType !== "mouse") return;
         leaveTimer = setTimeout(() => { group.open = false; }, 200);
       });
       group.querySelector("summary").addEventListener("click", closeOthers);
@@ -77,7 +93,8 @@
       if (event.key !== "Escape") return;
       const group = groups.find(item => item.open);
       close();
-      if (group) group.querySelector("summary").focus();
+      if (mobile.matches) toggle.focus();
+      else if (group) group.querySelector("summary").focus();
     });
   }
 
@@ -161,6 +178,60 @@
     </div>`;
   }
 
+  function setupBeam(footer) {
+    const word = document.createElement("div");
+    word.className = "beam-word";
+    word.setAttribute("aria-hidden", "true");
+    for (const letter of cfg.name) {
+      const glyph = document.createElement("span");
+      glyph.textContent = letter;
+      word.append(glyph);
+    }
+    footer.append(word);
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    let pointer = null;
+    let position = 58;
+    let frame;
+    let visible = false;
+    function fit() {
+      word.style.fontSize = "100px";
+      const width = Array.from(word.children).reduce((sum, glyph) => sum + glyph.offsetWidth, 0);
+      if (width) word.style.fontSize = (footer.clientWidth * 94 / width) + "px";
+    }
+    new ResizeObserver(fit).observe(footer.querySelector(".container"));
+    document.fonts.ready.then(fit);
+    function drift(time) {
+      const target = pointer === null ? 58 + 11 * Math.sin(time * .00035) : 30 + 52 * pointer;
+      position += (target - position) * .055;
+      footer.style.setProperty("--beam", position + "%");
+      frame = requestAnimationFrame(drift);
+    }
+    function updateMotion() {
+      cancelAnimationFrame(frame);
+      if (visible && !motion.matches) frame = requestAnimationFrame(drift);
+    }
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) footer.classList.add("beam-ready");
+      updateMotion();
+    }).observe(footer);
+    motion.addEventListener("change", updateMotion);
+    footer.addEventListener("pointermove", event => {
+      const rect = footer.getBoundingClientRect();
+      pointer = (event.clientX - rect.left) / rect.width;
+      footer.style.setProperty("--glow-x", pointer * 100 + "%");
+      footer.style.setProperty("--glow-y", (event.clientY - rect.top) + "px");
+    });
+    footer.addEventListener("pointerleave", () => {
+      pointer = null;
+      footer.style.removeProperty("--glow-x");
+    });
+    word.addEventListener("click", event => {
+      if (motion.matches || event.target === word) return;
+      event.target.animate([{transform:"translateY(-.04em)"},{transform:"translateY(-.13em)"},{transform:"translateY(-.04em)"}], {duration:390,easing:"ease-out"});
+    });
+  }
+
   function init() {
     // Inject brand favicon if not already present
     if (!document.querySelector("link[rel*='icon']")) {
@@ -194,6 +265,7 @@
     }
     if (footerEl) {
       footerEl.innerHTML = footerHTML();
+      setupBeam(footerEl);
     }
   }
 
