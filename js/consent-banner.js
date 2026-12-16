@@ -25,8 +25,8 @@
     }
   }
 
-  function renderBanner() {
-    if (getConsent()) return; // Already answered
+  function renderBanner(reopen = false) {
+    if ((!reopen && getConsent()) || document.getElementById("dpdp-consent-banner")) return;
 
     const banner = document.createElement("div");
     banner.className = "dpdp-banner";
@@ -43,7 +43,7 @@
         <div class="dpdp-banner-desc">
           We process minimal technical information to provide our services and protect our infrastructure in accordance with the 
           <strong>Digital Personal Data Protection Act, 2023</strong>. We do not use third-party behavioral advertising cookies. 
-          Learn more in our <a href="privacy-policy.html">Privacy Notice</a> and <a href="terms.html">Terms</a>.
+          Learn more in our <a href="/privacy-policy.html">Privacy Notice</a> and <a href="/terms.html">Terms</a>.
         </div>
       </div>
       <div class="dpdp-banner-actions">
@@ -70,5 +70,14 @@
     return getConsent() || { necessary: true, analytics: false, marketing: false, default: true };
   };
 
-  document.addEventListener("DOMContentLoaded", renderBanner);
+  function init() {
+    renderBanner();
+    document.getElementById("cookie-preferences")?.addEventListener("click", () => {
+      renderBanner(true);
+      document.getElementById("dpdp-reject-all").focus();
+    });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
 })();

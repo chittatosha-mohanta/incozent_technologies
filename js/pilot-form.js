@@ -28,9 +28,11 @@ document.addEventListener("DOMContentLoaded", function () {
     window.submitIncozentForm(
       "Pilot Requests",
       payload,
-      function () {
+      function (reference) {
         form.style.display = "none";
-        document.getElementById("pilot-success").style.display = "block";
+        const confirmation = document.getElementById("pilot-success");
+        confirmation.append("Reference: " + reference);
+        confirmation.style.display = "block";
       },
       function () {
         alert("There was a problem submitting your request. Please try again or email us directly at chittatoshamohanta@incozent.in");

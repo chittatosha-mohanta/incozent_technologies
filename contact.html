@@ -141,9 +141,11 @@ document.addEventListener("DOMContentLoaded", function () {
     window.submitIncozentForm(
       "Contact Inquiries",
       payload,
-      function () {
+      function (reference) {
         form.style.display = "none";
-        document.getElementById("contact-success").style.display = "block";
+        const confirmation = document.getElementById("contact-success");
+        confirmation.append("Reference: " + reference);
+        confirmation.style.display = "block";
       },
       function () {
         alert("There was a problem sending your message. Please try again or email us directly at " + (cfg.email || "chittatoshamohanta@incozent.in"));

@@ -24,36 +24,20 @@ window.submitIncozentForm = async function (formType, payload, successCallback, 
   payload.submitted_at = new Date().toLocaleString();
   payload.consent_timestamp = new Date().toISOString();
 
-  const endpoint = window.companyConfig && window.companyConfig.googleSheetWebhookUrl;
-
+  const localPreview = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+  const endpoint = localPreview ? "/api/submissions" : window.companyConfig.googleSheetWebhookUrl;
   try {
-    if (endpoint && endpoint.startsWith("https://script.google.com/macros/s/")) {
-      await fetch(endpoint, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
-      });
-      if (typeof successCallback === "function") successCallback();
-      return;
-    }
-
-    // Fallback for local preview tables if webhook is not yet configured
-    const tableMap = {
-      "Contact Inquiries": "tables/contact_inquiries",
-      "Dataset Requests": "tables/dataset_requests",
-      "Participant Applications": "tables/participant_applications",
-      "Pilot Requests": "tables/pilot_requests",
-      "Data Rights Requests": "tables/data_rights_requests"
-    };
-    const targetUrl = tableMap[formType] || "tables/contact_inquiries";
-    const res = await fetch(targetUrl, {
+    const response = await fetch(endpoint, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify(payload)
     });
-    if (!res.ok) throw new Error("Submission failed");
-    if (typeof successCallback === "function") successCallback();
+    if (!response.ok) throw new Error("Submission failed");
+    const receipt = await response.json();
+    if (receipt?.status !== "success" || typeof receipt.reference !== "string" || !receipt.reference.trim()) {
+      throw new Error("Missing save confirmation");
+    }
+    if (typeof successCallback === "function") successCallback(receipt.reference);
   } catch (err) {
     console.error("Form submission error:", err);
     if (typeof errorCallback === "function") {

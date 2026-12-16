@@ -17,7 +17,7 @@
 function doPost(e) {
   var lock = LockService.getScriptLock();
   // Wait up to 10 seconds for concurrent requests
-  lock.tryLock(10000);
+  lock.waitLock(10000);
 
   try {
     var ss = null;
@@ -62,6 +62,7 @@ function doPost(e) {
       }
     }
 
+    data.reference = Utilities.getUuid();
     var sheet = ss.getSheetByName(sheetName);
 
     // If sheet tab doesn't exist yet, automatically create it with styled headers
@@ -118,8 +119,9 @@ function doPost(e) {
     }
 
     sheet.appendRow(newRow);
+    SpreadsheetApp.flush();
 
-    return ContentService.createTextOutput(JSON.stringify({ status: "success", message: "Submission recorded" }))
+    return ContentService.createTextOutput(JSON.stringify({ status: "success", reference: data.reference }))
       .setMimeType(ContentService.MimeType.JSON);
 
   } catch (error) {

@@ -155,9 +155,11 @@ document.addEventListener("DOMContentLoaded", function () {
     window.submitIncozentForm(
       "Data Rights Requests",
       payload,
-      function () {
+      function (reference) {
         form.style.display = "none";
-        document.getElementById("dr-success").style.display = "block";
+        const confirmation = document.getElementById("dr-success");
+        confirmation.append("Reference: " + reference);
+        confirmation.style.display = "block";
       },
       function (err) {
         alert("There was an error submitting your request. Please email our Grievance Officer directly at chittatoshamohanta@incozent.in");

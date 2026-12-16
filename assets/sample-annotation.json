@@ -1,0 +1,11 @@
+{
+  "image_id": "sample-001",
+  "width_px": 640,
+  "height_px": 480,
+  "annotations": [
+    {
+      "label": "carton",
+      "bbox_xywh_px": [80, 120, 240, 160]
+    }
+  ]
+}
