@@ -255,3 +255,17 @@ canvas { display:block; width:100%; aspect-ratio:1.07; touch-action:pan-y; }
   .comparison-body {grid-template-columns:1fr;gap:8px;padding:8px}
   .comparison-body .panel {padding:18px}
 }
+#start-project .cta-banner {
+  display:grid;grid-template-columns:55% 45%;align-items:center;text-align:left;
+  padding:clamp(24px,4vw,72px) 2% clamp(24px,4vw,72px) 5%;
+}
+#start-project .cta-banner p {margin-inline:0}
+#start-project .cta-row {justify-content:flex-start}
+#geo-globe {aspect-ratio:1;cursor:grab;touch-action:pan-y;max-width:510px;justify-self:center}
+#geo-globe:active {cursor:grabbing}
+@media(max-width:760px){
+  #start-project .cta-banner {grid-template-columns:100%;padding:32px 20px 12px;text-align:center}
+  #start-project .cta-banner p {margin-inline:auto}
+  #start-project .cta-row {justify-content:center}
+  #geo-globe {max-width:340px}
+}
