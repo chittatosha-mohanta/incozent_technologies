@@ -116,15 +116,7 @@ The production marketing site is structured into distinct, high-converting stati
 
 ## 5. Data Models & Form Ingestion
 
-Forms connect seamlessly via RESTful endpoints (`/tables/{name}`) backed by `.tables/schema.json`:
-
-1. `contact_inquiries` — General enterprise consultations.
-2. `dataset_requests` — Deep technical specifications (modality, participants, volume, sensor setup, quality tolerance).
-3. `participant_applications` — Demographic and device profile registration.
-4. `pilot_requests` — Accelerated pilot project scopes.
-
-All schemas support a unified lifecycle:
-`New` → `Under Review` → `Contacted` → `Qualified` → `Pilot` → `Converted` → `Closed`.
+The contact, dataset, participant, pilot and data-rights forms use the Apps Script web app configured in `js/config.js`. Deploy the updated `google_apps_script.js` as a new version of the existing web app before releasing the frontend. Each saved row contains the reference shown to the visitor.
 
 ---
 
@@ -162,7 +154,7 @@ To run the primary multi-page website locally:
 ```bash
 python3 serve.py
 ```
-Visit [http://localhost:8080](http://localhost:8080) in any modern web browser.
+Visit [http://localhost:8080](http://localhost:8080) in any modern web browser. On localhost, all five forms POST to `/api/submissions`. Use synthetic data. The server prints the path to a private temporary SQLite database for each run. Inspect saved records with `sqlite3 <printed-path> "SELECT reference, payload FROM submissions;"`.
 
 ### 2. Next.js / React Subproject
 To run the Next.js interactive component suite:

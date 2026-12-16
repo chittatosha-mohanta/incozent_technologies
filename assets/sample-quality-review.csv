@@ -1,0 +1,4 @@
+image_id,check,criterion,observed,result
+sample-001,Label,Label belongs to carton taxonomy,carton,Pass
+sample-001,Box dimensions,Width and height are positive,240 x 160 px,Pass
+sample-001,Image bounds,Box lies within 640 x 480 image,Right edge 320 px and bottom edge 280 px,Pass

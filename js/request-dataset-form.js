@@ -50,12 +50,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function validateStep(step) {
     const stepEl = form.querySelector(`.form-step[data-step="${step}"]`);
-    const requiredFields = stepEl.querySelectorAll("[required]");
-    for (const field of requiredFields) {
-      if (!field.value || (field.type === "checkbox" && !field.checked)) {
-        field.reportValidity();
-        return false;
-      }
+    for (const field of stepEl.querySelectorAll("input, select, textarea")) {
+      if (!field.reportValidity()) return false;
     }
     return true;
   }
@@ -123,10 +119,12 @@ document.addEventListener("DOMContentLoaded", function () {
     window.submitIncozentForm(
       "Dataset Requests",
       payload,
-      function () {
+      function (reference) {
         document.querySelector(".form-shell form").style.display = "none";
         document.getElementById("form-progress").style.display = "none";
-        document.getElementById("dataset-success").style.display = "block";
+        const confirmation = document.getElementById("dataset-success");
+        confirmation.append("Reference: " + reference);
+        confirmation.style.display = "block";
       },
       function () {
         alert("There was a problem submitting your request. Please try again or email us directly at chittatoshamohanta@incozent.in");

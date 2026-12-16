@@ -20,70 +20,65 @@
 
   function headerHTML() {
     const pfx = getPrefix();
-    const solutionLinks = solutions.map(s =>
-      `<a href="${pfx}solutions/${s.slug}.html"><i class="${s.icon}"></i>${s.title}</a>`
-    ).join("");
-
+    const groups = [
+      ["Solutions", [["Data Catalog", "data-catalog.html"], ...solutions.map(s => [s.title, "solutions/" + s.slug + ".html"]), ["All Solutions", "solutions.html"]]],
+      ["Industries", industries.map((industry, index) => [industry.name, "industries.html#industry-" + (index + 1)])],
+      ["How It Works", [["Collection Workflow", "how-it-works.html"], ["Pilot Program", "pilot-program.html"], ["Data Quality", "data-quality.html"], ["Privacy &amp; Consent", "privacy-consent.html"]]],
+      ["Resources", [["Guides", "resources.html"], ["FAQ", "faq.html"], ["Sample Deliverables", "sample-deliverables.html"]]],
+      ["Company", [["About Incozent", "about.html"], ["Join the Participant Network", "join-participant-network.html"], ["Contact", "contact.html"]]]
+    ];
     return `
     <div class="nav-bar">
-      <a href="${pfx}index.html" class="brand" aria-label="${cfg.fullName || cfg.name}">
-        <span class="brand-mark">
-          <img src="${pfx}assets/logo_mark_white.png" alt="" class="brand-mark-img" width="22" height="13">
-        </span>
+      <a href="${pfx}index.html" class="brand" aria-label="${cfg.fullName}">
+        <span class="brand-mark"><img src="${pfx}assets/logo_mark_white.png" alt="" class="brand-mark-img"></span>
         <span class="brand-name">${cfg.name}</span>
       </a>
-      <nav class="main-nav">
-        <div class="nav-item">
-          <span class="nav-link">Solutions <i class="fa-solid fa-chevron-down"></i></span>
-          <div class="dropdown">${solutionLinks}
-            <a href="${pfx}solutions.html" style="border-top:1px solid var(--color-border); margin-top:6px; padding-top:12px; color:var(--color-primary); font-weight:700;"><i class="fa-solid fa-grip"></i>View All Solutions</a>
-          </div>
-        </div>
-        <div class="nav-item">
-          <span class="nav-link">Industries <i class="fa-solid fa-chevron-down"></i></span>
-          <div class="dropdown">
-            ${industries.map(i => `<a href="${pfx}industries.html"><i class="${i.icon}"></i>${i.name}</a>`).join("")}
-          </div>
-        </div>
-        <a href="${pfx}how-it-works.html" class="nav-link">How It Works</a>
-        <a href="${pfx}data-quality.html" class="nav-link">Data Quality</a>
-        <a href="${pfx}privacy-consent.html" class="nav-link">Privacy &amp; Consent</a>
-        <a href="${pfx}pilot-program.html" class="nav-link">Pilot Program</a>
-        <a href="${pfx}about.html" class="nav-link">About</a>
-        <div class="nav-item">
-          <span class="nav-link">Resources <i class="fa-solid fa-chevron-down"></i></span>
-          <div class="dropdown">
-            <a href="${pfx}resources.html"><i class="fa-solid fa-book"></i>Resources</a>
-            <a href="${pfx}data-catalog.html"><i class="fa-solid fa-table-cells"></i>Data Catalog</a>
-            <a href="${pfx}faq.html"><i class="fa-solid fa-circle-question"></i>FAQ</a>
-            <a href="${pfx}contact.html"><i class="fa-solid fa-envelope"></i>Contact</a>
-          </div>
-        </div>
+      <nav id="primary-nav" class="main-nav" aria-label="Main navigation">
+        ${groups.map(([label, links]) => `
+          <details class="nav-item">
+            <summary class="nav-link">${label}</summary>
+            <div class="dropdown">${links.map(([title, path]) => `<a href="${pfx}${path}">${title}</a>`).join("")}</div>
+          </details>`).join("")}
       </nav>
-      <div class="nav-actions">
-        <a href="${pfx}request-dataset.html" class="btn btn-primary nav-cta"><span class="nav-cta-text">Request a Dataset</span><span style="display:none" class="nav-cta-mobile-hide"></span></a>
-        <button class="nav-toggle" id="nav-toggle" aria-label="Toggle menu"><i class="fa-solid fa-bars"></i></button>
-      </div>
-    </div>
-    <div class="mobile-nav" id="mobile-nav">
-      <div class="mobile-group-label">Solutions</div>
-      ${solutions.map(s => `<a class="mobile-sub" href="${pfx}solutions/${s.slug}.html">${s.title}</a>`).join("")}
-      <a class="mobile-sub" href="${pfx}solutions.html">View All Solutions</a>
-      <div class="mobile-group-label">Industries</div>
-      <a class="mobile-sub" href="${pfx}industries.html">All Industries</a>
-      <div class="mobile-group-label">Company</div>
-      <a href="${pfx}how-it-works.html">How It Works</a>
-      <a href="${pfx}data-quality.html">Data Quality</a>
-      <a href="${pfx}privacy-consent.html">Privacy &amp; Consent</a>
-      <a href="${pfx}pilot-program.html">Pilot Program</a>
-      <a href="${pfx}about.html">About</a>
-      <a href="${pfx}resources.html">Resources</a>
-      <a href="${pfx}data-catalog.html">Data Catalog</a>
-      <a href="${pfx}faq.html">FAQ</a>
-      <a href="${pfx}contact.html">Contact</a>
-      <a href="${pfx}join-participant-network.html">Join Participant Network</a>
-      <a href="${pfx}request-dataset.html" class="btn btn-primary btn-block" style="margin-top:16px; border-bottom:none;">Request a Dataset</a>
+      <a class="btn btn-primary nav-cta" href="${pfx}request-dataset.html">Request a Dataset</a>
     </div>`;
+  }
+
+  function bindNavigation(header) {
+    const nav = header.querySelector(".main-nav");
+    const groups = [...nav.querySelectorAll("details")];
+    function close() {
+      groups.forEach(group => { group.open = false; });
+    }
+    groups.forEach(group => {
+      let leaveTimer;
+      function closeOthers() {
+        groups.forEach(other => { if (other !== group) other.open = false; });
+      }
+      group.addEventListener("pointerenter", event => {
+        if (event.pointerType !== "mouse") return;
+        clearTimeout(leaveTimer);
+        closeOthers();
+        group.open = true;
+      });
+      group.addEventListener("pointerleave", event => {
+        if (event.pointerType !== "mouse") return;
+        leaveTimer = setTimeout(() => { group.open = false; }, 200);
+      });
+      group.querySelector("summary").addEventListener("click", closeOthers);
+    });
+    document.addEventListener("click", event => {
+      if (!header.contains(event.target) || event.target.closest(".dropdown a")) close();
+    });
+    header.addEventListener("focusout", event => {
+      if (event.relatedTarget && !header.contains(event.relatedTarget)) close();
+    });
+    header.addEventListener("keydown", event => {
+      if (event.key !== "Escape") return;
+      const group = groups.find(item => item.open);
+      close();
+      if (group) group.querySelector("summary").focus();
+    });
   }
 
   function footerHTML() {
@@ -144,6 +139,7 @@
             <li><a href="${pfx}terms.html">Terms of Use</a></li>
             <li><a href="${pfx}data-rights.html">Data Rights Portal</a></li>
             <li><a href="${pfx}cookie-policy.html">Cookie Policy</a></li>
+            <li><button type="button" id="cookie-preferences">Cookie preferences</button></li>
             <li><a href="mailto:${cfg.email}">Grievance Redressal</a></li>
           </ul>
         </div>
@@ -194,11 +190,7 @@
     const footerEl = document.getElementById("site-footer");
     if (headerEl) {
       headerEl.innerHTML = headerHTML();
-      const toggle = document.getElementById("nav-toggle");
-      const mobile = document.getElementById("mobile-nav");
-      if (toggle && mobile) {
-        toggle.addEventListener("click", () => mobile.classList.toggle("open"));
-      }
+      bindNavigation(headerEl);
     }
     if (footerEl) {
       footerEl.innerHTML = footerHTML();

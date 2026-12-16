@@ -47,8 +47,8 @@
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   const el = document.getElementById("industries-full-grid");
-  el.innerHTML = window.industriesData.map(i => `
-    <div class="card industry-card">
+  el.innerHTML = window.industriesData.map((i, index) => `
+    <div class="card industry-card" id="industry-${index + 1}">
       <div class="icon-badge"><i class="${i.icon}"></i></div>
       <h3>${i.name}</h3>
       <p>${i.desc}</p>

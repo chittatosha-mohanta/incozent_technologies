@@ -4,6 +4,34 @@
  * Built from content/solutions-data.js so the homepage stays in sync with
  * the solution pages without duplicating content.
  */
+function typeHeroTitle() {
+  const heading = document.querySelector(".hero-title");
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  if (!heading || motion.matches) return;
+
+  const title = heading.textContent;
+  const typed = document.createElement("span");
+  typed.className = "hero-typed";
+  typed.setAttribute("aria-hidden", "true");
+  heading.append(typed);
+  heading.classList.add("is-typing");
+
+  let length = 0;
+  function advance() {
+    if (motion.matches || length === title.length) {
+      heading.classList.remove("is-typing");
+      typed.remove();
+      return;
+    }
+    typed.textContent = title.slice(0, ++length);
+    const delay = title[length - 1] === " " ? 95 : 48;
+    setTimeout(advance, length === title.length ? 480 : delay);
+  }
+  advance();
+}
+
+typeHeroTitle();
+
 document.addEventListener("DOMContentLoaded", function () {
   const solutions = window.solutionsData || [];
   const industries = window.industriesData || [];
