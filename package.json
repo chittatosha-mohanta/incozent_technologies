@@ -1,1 +1,1 @@
-{"name":"incozent-careers-api","private":true,"dependencies":{"firebase-admin":"^13.0.0"}}
+{"name":"incozent-careers-api","private":true,"dependencies":{"firebase-admin":"^13.0.0"},"scripts":{"careers:local":"node server/local-careers.js"}}
