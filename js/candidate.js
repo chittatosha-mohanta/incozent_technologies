@@ -138,6 +138,70 @@ function menu(parent,items,select){
  }
  parent.firstChild.click();
 }
+function showOpportunities(area){
+ const roles=[
+  ['Computer Vision Annotator','Project-based','Vision','Review object boundaries and label street scenes.'],
+  ['Speech Data Reviewer','Project-based','Audio','Review recordings for clarity and transcription accuracy.'],
+  ['Robotics Video Reviewer','Project-based','Video','Identify actions in first-person robotics footage.'],
+  ['Field Image Contributor','One-time','Vision','Capture a set of images under specified lighting conditions.'],
+  ['Voice Sample Contributor','One-time','Audio','Record a short set of prompts in your language.']
+ ];
+ const board=make('section','');
+ board.className='opportunities';
+ area.replaceChildren(board);
+ const title=make('h2','Explore opportunities');
+ const tools=make('div',''),grid=make('div','');
+ tools.className='opportunity-tools';grid.className='opportunity-grid';
+ const search=document.createElement('input');search.type='search';search.placeholder='Search opportunities';
+ search.setAttribute('aria-label','Search opportunities');
+ const filter=document.createElement('select');filter.setAttribute('aria-label','Specialty');
+ for(const value of ['All specialties','Vision','Audio','Video'])filter.add(new Option(value,value));
+ let type='Project-based';
+ const switches=make('div','');
+ for(const value of ['Project-based','One-time']){
+  switches.append(action(value,()=>{type=value;draw()}));
+ }
+ function draw(){
+  grid.replaceChildren();
+  for(const button of switches.children)button.setAttribute('aria-pressed',String(button.textContent===type));
+  for(const [name,kind,domain,description] of roles){
+   if(kind!==type || (filter.selectedIndex>0 && domain!==filter.value) ||
+    !(name+' '+description).toLowerCase().includes(search.value.trim().toLowerCase()))continue;
+   const card=make('article','');
+   card.append(make('small',domain),make('h3',name),make('p',description));grid.append(card);
+  }
+  if(!grid.children.length)grid.append(make('p','No matches. Try another search or specialty.'));
+ }
+ search.oninput=filter.onchange=draw;
+ tools.append(search,filter);
+ board.append(title,make('p','Sample opportunities · Applications are closed'),switches,tools,grid);
+ const shell=make('div',''),rail=make('div','');
+ shell.className='opportunity-shell';rail.className='opportunity-rail';
+ rail.setAttribute('role','navigation');rail.setAttribute('aria-label','Candidate navigation');
+ const panel=make('section','');panel.className='opportunity-panel';panel.hidden=true;
+ area.replaceChildren(shell);shell.append(rail,board,panel);
+ const messages={Home:'Welcome to Incozent Careers.',Referrals:'No referral activity to display.',Learn:'Learning resources will appear here.',Earnings:'No earnings to display.',Notifications:'No notifications.',Profile:'Your candidate profile is available after sign-in.'};
+ const items=[['Explore','⌕'],['Home','⌂'],['Referrals','♧'],['Learn','▤'],['Earnings','₹'],['Profile','◎'],['Notifications','♢'],['Account','◉']];
+ function selectPage(name){
+  const target={Profile:'Resume',Account:'Account'}[name];
+  if(target){
+   const tabs=Array.from(document.querySelectorAll('#profile nav button'));
+   const tab=tabs.find(b=>b.textContent===target)||tabs.find(b=>b.textContent==='Profile');
+   if(tab){tab.click();return}
+  }
+  board.hidden=name!=='Explore';panel.hidden=!board.hidden;
+  panel.replaceChildren(make('h2',name),make('p',messages[name]||'Sign in to manage your account.'));
+  if(name==='Home')panel.append(action('Explore opportunities',()=>selectPage('Explore')));
+  for(const button of rail.children)button.setAttribute('aria-current',button.dataset.name===name?'page':'false');
+ }
+ for(const [name,symbol] of items){
+  const button=action('',()=>selectPage(name));button.dataset.name=name;
+  const icon=make('span',symbol);icon.setAttribute('aria-hidden','true');
+  button.append(icon,make('span',name));rail.append(button);
+ }
+ selectPage('Explore');
+ draw();
+}
 function openProfile(user){
  data=user.profile;
  el('auth').reset();el('auth').hidden=true;el('profile').hidden=el('logout').hidden=false;
@@ -147,7 +211,7 @@ function openProfile(user){
    const area=el('fields');
    area.replaceChildren();
    const title=document.createElement('h2');title.textContent=name;area.append(title);
-   if(name==='Open roles'){area.append('No roles are listed yet. Check back for updates.');return}
+   if(name==='Open roles'){showOpportunities(area);return}
    const form=document.createElement('form');
    render(form,name,groups[group][name],user.email);
    area.append(form);
@@ -165,6 +229,12 @@ function openProfile(user){
      }
     } catch(error){report(error)} finally {save.disabled=false}
    };
+   if(name==='Personal info'){
+    const resumeForm=document.createElement('form');
+    render(resumeForm,'Resume',groups.Resume.Resume,user.email);
+    resumeForm.onsubmit=form.onsubmit;
+    area.append(make('h2','Résumé and summary'),resumeForm);
+   }
   });
  });
 }
@@ -188,7 +258,8 @@ async function openFirebaseProfile(user){
  el('identity').textContent=user.email;
  menu(document.querySelector('nav'),{'Open roles':[],Profile:[]},name=>{
   document.querySelector('aside').replaceChildren();
-  el('fields').textContent=name==='Open roles'?'No roles are listed yet. Check back for updates.':'Loading your profile…';
+  if(name==='Open roles')showOpportunities(el('fields'));
+  else el('fields').textContent='Loading your profile…';
  });
  let viewingRoles=true;
  const nav=document.querySelector('nav');
