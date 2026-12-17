@@ -8,7 +8,7 @@ const groups={
  Availability:{Availability:['Availability to start','Custom start date','Preferred time commitment','Timezone'],'Working hours':days.flatMap(d=>['?'+d,d+' start',d+' end']),'Date-specific hours':['Exception date','?Unavailable','Start time','End time']},
  'Work preferences':{'Domain interests':[...domains,'Other interests'],'Minimum expected compensation':['?Full-time','Minimum annual salary (USD)','?Part-time','Minimum hourly rate (USD)']},
  Communications:{'Communication channels':['?Looking for work','?Email','?Text message (SMS)'],'Opportunity types':['?Full-time opportunities','?Part-time opportunities','?Referral opportunities'],Marketing:['?Academy','?Newsletter','?Announcements','?Other'],General:['?Job opportunities','?Work-related updates','?Unsubscribe from all']},
- Account:{Account:['Avatar','Email']},'Open roles':{'Open roles':[]}
+ Account:{Account:['Avatar','Email']}
 };
 const repeat=['Education','Work experience','Projects','Publications','Certifications','Awards','Links','Date-specific hours'];
 function make(tag,text){const n=document.createElement(tag);n.textContent=text;return n}
@@ -184,10 +184,15 @@ function showOpportunities(area){
  const items=[['Explore','⌕'],['Home','⌂'],['Referrals','♧'],['Learn','▤'],['Earnings','₹'],['Profile','◎'],['Notifications','♢'],['Account','◉']];
  function selectPage(name){
   const target={Profile:'Resume',Account:'Account'}[name];
+  el('profile').hidden=!target;
+  board.hidden=name!=='Explore';
+  panel.hidden=Boolean(target)||!board.hidden;
+  for(const button of rail.children)button.setAttribute('aria-current',button.dataset.name===name?'page':'false');
   if(target){
    const tabs=Array.from(document.querySelectorAll('#profile nav button'));
    const tab=tabs.find(b=>b.textContent===target)||tabs.find(b=>b.textContent==='Profile');
-   if(tab){tab.click();return}
+   if(tab)tab.click();
+   return;
   }
   board.hidden=name!=='Explore';panel.hidden=!board.hidden;
   panel.replaceChildren(make('h2',name),make('p',messages[name]||'Sign in to manage your account.'));
@@ -202,16 +207,24 @@ function showOpportunities(area){
  selectPage('Explore');
  draw();
 }
+function openDashboard(user){
+ el('auth').reset();
+ el('auth').hidden=true;
+ el('logout').hidden=false;
+ el('identity').textContent=user.email;
+ if(el('dashboard').hidden){
+  el('dashboard').hidden=false;
+  showOpportunities(el('dashboard'));
+ }
+}
 function openProfile(user){
  data=user.profile;
- el('auth').reset();el('auth').hidden=true;el('profile').hidden=el('logout').hidden=false;
- el('identity').textContent=user.email;
+ openDashboard(user);
  menu(document.querySelector('nav'),groups,group=>{
   menu(document.querySelector('aside'),groups[group],name=>{
    const area=el('fields');
    area.replaceChildren();
    const title=document.createElement('h2');title.textContent=name;area.append(title);
-   if(name==='Open roles'){showOpportunities(area);return}
    const form=document.createElement('form');
    render(form,name,groups[group][name],user.email);
    area.append(form);
@@ -237,6 +250,9 @@ function openProfile(user){
    }
   });
  });
+ if(document.querySelector('#dashboard [aria-current="page"]')?.dataset.name==='Account'){
+  Array.from(document.querySelectorAll('#profile nav button')).find(button=>button.textContent==='Account')?.click();
+ }
 }
 function setupGoogle(){
  const button=document.querySelector('#googleLogin button');
@@ -251,31 +267,18 @@ function setupGoogle(){
 async function openFirebaseProfile(user){
  firebaseUser=user;
  const uid=user.uid;
- el('auth').reset();
- el('auth').hidden=true;
- el('profile').hidden=false;
- el('logout').hidden=false;
- el('identity').textContent=user.email;
- menu(document.querySelector('nav'),{'Open roles':[],Profile:[]},name=>{
-  document.querySelector('aside').replaceChildren();
-  if(name==='Open roles')showOpportunities(el('fields'));
-  else el('fields').textContent='Loading your profile…';
- });
- let viewingRoles=true;
- const nav=document.querySelector('nav');
- nav.onclick=()=>{viewingRoles=nav.firstChild.classList.contains('chosen')};
+ openDashboard(user);
+ el('fields').textContent='Loading your profile…';
  let profile={};
  try{
   const snapshot=await firebaseDb.collection('candidateProfiles').doc(user.uid).get();
   if(snapshot.exists)profile=snapshot.data().profile||{};
  }catch(error){
-  el('message').textContent='Your profile could not be loaded. Reload to retry.';
+  el('fields').textContent='Your profile could not be loaded. Reload to retry.';
   return;
  }
  if(firebaseAuth.currentUser?.uid!==uid)return;
- nav.onclick=null;
  openProfile({email:user.email,profile});
- if(viewingRoles)Array.from(nav.children).find(button=>button.textContent==='Open roles')?.click();
 }
 function startAuthentication(){
  if(usesFirebase){
