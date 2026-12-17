@@ -67,8 +67,8 @@ function render(form,name,keys,email){
  }
  if(repeat.includes(name)&&count<25)form.append(action('+ Add another entry',()=>{data[name+' count']=count+1;render(form,name,keys,email)}));
  if(name==='Personal info')form.append(make('small','LinkedIn verification is unavailable in this preview.'));
- if(name==='Account')form.append(action('Delete account',async()=>{
-  if(!confirm('Permanently delete this account and profile?'))return;
+ if(name==='Account')form.append(action(localCareers?'Delete local profile':'Delete account',async()=>{
+  if(!confirm(localCareers?'Delete the profile and documents stored on this Mac?':'Permanently delete this account and profile?'))return;
   try {
    if(usesFirebase){
     await profileRequest('DELETE');
@@ -81,14 +81,16 @@ function render(form,name,keys,email){
 }
 let signup=false, data={};
 let firebaseAuth=null, firebaseUser=null;
-const usesFirebase=!['localhost','127.0.0.1','[::1]'].includes(location.hostname);
+const localCareers=location.origin==='http://localhost:8210';
+let profileRevision=null;
+const usesFirebase=localCareers||!['localhost','127.0.0.1','[::1]'].includes(location.hostname);
 async function profileRequest(method, profile){
  const user=firebaseAuth?.currentUser;
  if(!user)throw Error('Please sign in again.');
  const token=await user.getIdToken();
  const response=await fetch('/api/candidate-profile',{
   method,cache:'no-store',
-  headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+  headers:{...(localCareers && method!=='GET'?{'X-Profile-Revision':profileRevision||''}:{}),Authorization:'Bearer '+token,'Content-Type':'application/json'},
   body:profile===undefined?undefined:JSON.stringify(profile)
  });
  if(!response.ok){
@@ -98,7 +100,7 @@ async function profileRequest(method, profile){
  return response.status===204?null:response.json();
 }
 function clearCandidate(){
- firebaseUser=null;data={};
+ firebaseUser=null;data={};profileRevision=null;
  for(const id of ['profile','dashboard','logout'])el(id).hidden=true;
  for(const id of ['dashboard','fields','identity','message'])el(id).replaceChildren();
  document.querySelector('#profile nav').replaceChildren();
@@ -255,8 +257,11 @@ function openProfile(user){
     const payload=JSON.stringify(data);
     try {
      if(usesFirebase){
-      const profile=JSON.parse(JSON.stringify(data,(key,value)=>key==='content'?undefined:value));
-      await profileRequest('PUT',profile);
+      const profile=localCareers?data:JSON.parse(JSON.stringify(data,(key,value)=>key==='content'?undefined:value));
+      const owner=firebaseAuth.currentUser?.uid;
+      const result=await profileRequest('PUT',profile);
+      if(firebaseAuth.currentUser?.uid!==owner)return;
+      if(localCareers)profileRevision=result.revision;
       el('message').textContent='Profile saved.';
      } else {
       await api('save',data);
@@ -293,7 +298,9 @@ async function openFirebaseProfile(user){
  el('fields').textContent='Loading your profile…';
  let profile={};
  try{
-  profile=(await profileRequest('GET')).profile;
+  const result=await profileRequest('GET');
+  if(firebaseAuth.currentUser?.uid!==uid)return;
+  profile=result.profile;profileRevision=result.revision;
  }catch(error){
   if(firebaseAuth.currentUser?.uid===uid)el('fields').textContent='Your profile could not be loaded. Reload to retry.';
   return;
