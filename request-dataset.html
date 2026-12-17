@@ -8,22 +8,24 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
 <link rel="stylesheet" href="css/style.css?v=5">
+<link rel="stylesheet" href="css/brief.css">
 </head>
 <body>
 
 <header class="site-header" id="site-header"></header>
 
-<section class="page-hero">
-  <div class="container">
-    <div class="breadcrumb"><a href="index.html">Home</a> / Request a Dataset</div>
-    <span class="eyebrow">Request a Dataset</span>
-    <h1>Tell Us What Data Your AI System Needs</h1>
-    <p>Answer a few short steps about your project. We'll follow up to scope the right collection approach — including whether a pilot makes sense first.</p>
-  </div>
-</section>
+<section class="brief" id="form">
+  <h1>Request a Dataset</h1>
+  <div class="brief-grid">
+    <div class="brief-guide">
+      <p>Answer a few short steps about your project. We'll follow up to scope the right collection approach — including whether a pilot makes sense first.</p>
+      <div class="brief-details">
+        <h3>What to include</h3>
+        <ul><li>The task your model needs to perform</li><li>Target users, devices and environments</li><li>Sample counts and quality criteria</li><li>Delivery format and timeline</li></ul>
+        <img src="assets/hero_data_pipeline.jpg" alt="" loading="lazy">
+      </div>
 
-<section class="section">
-  <div class="container">
+    </div>
     <div class="form-shell">
 
       <div class="form-progress" id="form-progress"></div>
@@ -381,7 +383,7 @@
             </select>
           </div>
           <div class="field-group"><label for="q-additional">Additional Requirements <span class="optional">(optional)</span></label><textarea id="q-additional" rows="2"></textarea></div>
-          
+
           <!-- DPDP Granular Consent Checkboxes (Unticked & Per-Purpose) -->
           <div class="consent-group">
             <div class="consent-group-title">
@@ -415,6 +417,7 @@
         <p>Thank you — our team will review your requirements and follow up to discuss the right collection approach.</p>
       </div>
     </div>
+
   </div>
 </section>
 

@@ -1,0 +1,44 @@
+.notice{text-align:center;background:#f7f9fc;padding:10px;font-size:14px}
+.notice a{font-weight:600}
+.jobs{text-align:center;padding:clamp(56px,7vw,112px) 16px 0}
+.jobs span,.nav-bar .nav-cta{border:1px solid #dedfea;box-shadow:0 2px 4px #10103009;background:white;color:#344059;font:500 14px Inter,sans-serif;padding:9px 17px;border-radius:24px}
+.nav-bar .nav-cta{border-radius:6px;padding:10px 24px}
+.nav-bar .nav-cta:hover{color:white;background:#5147e5}
+.jobs i{margin-right:6px}
+.jobs h1{font-size:clamp(36px,5vw,72px);line-height:1.12;letter-spacing:-.045em;font-weight:500;margin:38px auto 44px;color:#0b0b13;text-wrap:balance}
+.jobs .btn,.portal .btn{background:#5046e5;border-radius:7px;padding:12px 25px;font-weight:500;color:white}
+.jobs .btn:hover,.portal .btn:hover{background:#392dc1}
+.jobs img{width:min(100%,1400px,84vw);margin:clamp(50px,6vw,95px) auto 0;display:block;aspect-ratio:2.6;object-fit:cover;object-position:center 42%;border-radius:10px}
+.portal{max-width:1160px;margin:5vh auto;padding:0 5%;color:#16162a}
+.portal header,.portal nav{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.portal header{justify-content:space-between;margin-bottom:7vh}
+.portal button,.portal a{font:500 14px Inter,sans-serif;background:none;border:none;color:#5147df;cursor:pointer}
+.portal h1{font-size:34px;font-weight:600;margin-bottom:24px}
+.portal p,.portal small{color:#59657a;font-size:14px}
+.portal label{display:block;margin:18px 0}
+.portal :is(input,textarea,select){display:block;margin-top:6px;padding:12px;border:1px solid #d6dbe6;width:100%;border-radius:7px;font:400 16px Inter,sans-serif}
+#auth{max-width:420px;margin:10vh auto}
+#auth .btn{width:100%;margin-bottom:16px}
+.portal nav{border-bottom:1px solid #dddfea;gap:8px 22px;margin:28px 0}
+.portal nav button{padding:12px 0;color:#59657a;border-bottom:2px solid transparent}
+.portal nav .chosen{color:#5046ed;border-color:currentColor}
+.editor{display:grid;grid-template-columns:200px minmax(0,1fr);gap:42px}
+.editor aside button{display:block;text-align:left;width:100%;padding:11px;border-radius:6px;color:#384357}
+.editor aside .chosen{background:#eff1ff;color:#5046e5}
+.portal [role=status]{color:#4335b5;margin:16px 0}
+@media(max-width:700px){.editor{display:block}.editor aside button{display:inline-block;width:auto}.jobs img{width:100%;aspect-ratio:1.55}.jobs br{display:none}}
+.portal input[type=checkbox]{display:inline;width:auto;margin:0 10px 0 0;accent-color:#5046e5}
+.portal input:disabled,.portal input:read-only:not([type=checkbox]){background:#f6f7fb}
+.portal form .btn{display:block;margin-top:26px}
+.portal form>div+div{margin-top:24px;border-top:1px solid #dee3f1}
+.portal #fields small{display:block;margin-top:10px}
+.portal #fields input[type=file]{border:1px dashed #bec7dc;padding:32px 12px}
+.portal #fields button[type=button]{padding:10px 14px 10px 0}
+.portal #message{position:sticky;bottom:12px;background:white;text-align:center}
+#googleLogin{display:flex;justify-content:center;margin-top:24px}
+#googleLogin button{width:100%;padding:12px;border:1px solid #d6dbe6;border-radius:8px;color:#344059;cursor:not-allowed}
+#googleLogin strong{font-size:18px;color:#4285f4;margin-right:12px}
+#googleNote{font-size:12px;text-align:center;margin-top:7px}
+#googleNote:not([hidden]){display:block}
+.separator{display:flex;align-items:center;gap:12px;color:#65728a;margin-top:18px;font-size:13px}
+.separator:before,.separator:after{content:'';flex:1;height:1px;background:#dfe3ef}

@@ -1,0 +1,49 @@
+.brief {
+  width:min(94%,1240px); margin:auto; border-inline:1px solid #e2e7f0;
+  scroll-margin-top:76px; color:#11152d;
+}
+.brief > :is(h1,h2) {
+  text-align:center; font-size:clamp(34px,5vw,68px); line-height:1.1;
+  padding:clamp(32px,4vw,62px) 14px; font-weight:600; letter-spacing:-.045em;
+}
+.brief-grid {
+  display:grid; grid-template-columns:minmax(0, .93fr) minmax(0,1.07fr);
+  grid-template-rows:auto 1fr; border-top:1px solid #e2e7f0;
+  --space:clamp(28px,4vw,64px);
+}
+.brief-guide,.brief-extra,.brief .form-shell {
+  padding:var(--space); overflow-wrap:anywhere; min-width:0;
+}
+.brief-guide > p {font-size:17px;line-height:1.7;color:#45526a}
+.brief-details h3 {font-size:25px;letter-spacing:-.03em;margin:30px 0 17px}
+.brief-details ul {list-style:none;display:grid;gap:15px;padding:0}
+.brief-details li {display:flex;align-items:baseline;gap:12px;font-size:15px}
+.brief-details li::before {content:"✓";color:#2852ff;font-weight:700}
+.brief-details img {width:100%;aspect-ratio:1.64;object-fit:cover;border:1px solid #dce3ef;
+  border-radius:16px;padding:8px;margin-top:32px;display:block}
+.brief-guide .info-box {margin-top:24px!important}
+.brief-extra {padding-top:0}
+.brief-extra .panel {padding:0;border:none;box-shadow:none}
+.brief .form-shell {
+  grid-column:2; grid-row:1/3; margin:0; width:100%;max-width:none;
+  border:0;border-left:1px solid #e2e7f0;border-radius:0;box-shadow:none;
+}
+.brief .field-group {min-width:0}
+.brief .form-step-label {color:#3455d8}
+.brief .form-step-title {font-size:24px;letter-spacing:-.025em}
+.brief .checkbox-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+.brief .form-nav {flex-wrap:wrap}
+.brief button[type=submit].btn-block {width:100%}
+@media(max-width:900px){
+  .brief {width:100%;border:0}
+  .brief-grid {display:flex;flex-direction:column;--space:22px}
+  .brief-guide {display:contents}
+  .brief-guide > p {padding:22px 22px 0;font-size:15px}
+  .brief-guide .info-box {margin:18px 22px 0!important}
+  .brief-details {order:1;border-top:1px solid #e2e7f0;padding:0 22px 30px}
+  .brief-details img {max-width:460px}
+  .brief .form-shell {border:none;padding-bottom:36px}
+  .brief-extra {order:2}
+  .brief :is(input,select,textarea) {font-size:16px}
+}
+@media(max-width:540px){.brief .checkbox-grid {grid-template-columns:1fr}}

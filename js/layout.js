@@ -25,7 +25,7 @@
       ["Industries", industries.map((industry, index) => [industry.name, "industries.html#industry-" + (index + 1)])],
       ["How It Works", [["Collection Workflow", "how-it-works.html"], ["Pilot Program", "pilot-program.html"], ["Data Quality", "data-quality.html"], ["Privacy &amp; Consent", "privacy-consent.html"]]],
       ["Resources", [["Guides", "resources.html"], ["FAQ", "faq.html"], ["Sample Deliverables", "sample-deliverables.html"]]],
-      ["Company", [["About Incozent", "about.html"], ["Join the Participant Network", "join-participant-network.html"], ["Contact", "contact.html"]]]
+      ["Company", [["About Incozent", "about.html"], ["Careers", "careers.html"], ["Join the Participant Network", "join-participant-network.html"], ["Contact", "contact.html"]]]
     ];
     return `
     <div class="nav-bar">

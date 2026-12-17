@@ -1,0 +1,21 @@
+.page-hero {
+  position:relative; isolation:isolate; overflow:hidden;
+  background:#09112b; color:white;
+}
+.page-hero::before,.page-hero::after {
+  content:""; position:absolute; inset:-6px; z-index:-2;
+  background:var(--photo) center 36% / cover;
+  filter:blur(1.6px);
+}
+.page-hero::after {
+  z-index:-1; filter:none;
+  background:linear-gradient(95deg,#060d28f7,#091433d9 45%,#09143333 95%);
+}
+.page-hero h1,.page-hero .breadcrumb a,.page-hero .btn-secondary {color:white}
+.page-hero .btn-secondary {background:#09143366;border-color:#ffffff99}
+.page-hero .btn-secondary:hover {background:#304dd2}
+.page-hero .eyebrow {color:#a4caff}
+.page-hero p,.page-hero .breadcrumb {color:#e2eaff}
+@media(max-width:1000px){
+  .page-hero::after {background:linear-gradient(90deg,#060d28eb,#091433aa)}
+}

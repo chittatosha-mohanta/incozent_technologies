@@ -8,24 +8,25 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
 <link rel="stylesheet" href="css/style.css?v=5">
+<link rel="stylesheet" href="css/brief.css">
 </head>
 <body>
 
 <header class="site-header" id="site-header"></header>
 
-<section class="page-hero">
-  <div class="container">
-    <div class="breadcrumb"><a href="index.html">Home</a> / Contact</div>
-    <span class="eyebrow">Contact</span>
-    <h1>Let's Discuss Your Data Requirements</h1>
-    <p>Whether you have a defined project or just an early idea, tell us what you're building and we'll help figure out the right approach.</p>
-  </div>
-</section>
+<section class="brief" id="form">
+  <h1>Contact Us</h1>
+  <div class="brief-grid">
+    <div class="brief-guide">
+      <p>Whether you have a defined project or just an early idea, tell us what you're building and we'll help figure out the right approach.</p>
+      <div class="brief-details">
+        <h3>How we can help</h3>
+        <ul><li>Plan a custom data collection</li><li>Discuss annotation and quality checks</li><li>Explore a pilot for your model</li></ul>
+        <img src="assets/data_collection_field.jpg" alt="" loading="lazy">
+      </div>
 
-<section class="section">
-  <div class="container">
-    <div class="two-col">
-      <div class="form-shell" style="margin:0;">
+    </div>
+    <div class="form-shell" style="margin:0;">
         <div class="form-step-title">Send Us a Message</div>
         <form id="contactForm">
           <div class="field-group">
@@ -86,8 +87,7 @@
           <p>Thank you for reaching out — we'll respond within 1-2 business days.</p>
         </div>
       </div>
-
-      <div>
+    <div class="brief-extra"><div>
         <div class="panel" style="margin-bottom:20px;">
           <h3><i class="fa-solid fa-envelope"></i>Email</h3>
           <p style="color:var(--color-ink-soft);" id="contact-email-slot"></p>
@@ -101,8 +101,7 @@
           <p style="color:var(--color-ink-soft); font-size:14.5px;">Register your interest for future data collection opportunities.</p>
           <a href="join-participant-network.html" class="card-link">Join the Participant Network <i class="fa-solid fa-arrow-right"></i></a>
         </div>
-      </div>
-    </div>
+      </div></div>
   </div>
 </section>
 

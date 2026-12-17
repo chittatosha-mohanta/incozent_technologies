@@ -269,3 +269,4 @@ canvas { display:block; width:100%; aspect-ratio:1.07; touch-action:pan-y; }
   #start-project .cta-row {justify-content:center}
   #geo-globe {max-width:340px}
 }
+.program-view img {filter:blur(1.4px);transform:scale(1.025);object-position:center 36%}
