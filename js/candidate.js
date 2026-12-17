@@ -77,10 +77,12 @@ function render(form,name,keys,email){
  }
  if(repeat.includes(name))form.append(action('+ Add another entry',()=>{data[name+' count']=count+1;render(form,name,keys,email)}));
  if(name==='Personal info')form.append(make('small','LinkedIn verification is unavailable in this preview.'));
- if(name==='Account')form.append(make('p','Payout preferences, email changes and passkeys are unavailable in this preview.'),action('Delete account',async()=>{if(confirm('Delete this local profile and all its files?')){await api('delete');location.reload()}}));
+if(name==='Account')form.append(make('p','Payout preferences, email changes and passkeys are unavailable in this preview.'),action('Delete account',async()=>{if(confirm('Delete this profile and all its files?')){if(usesFirebase&&firebaseUser)await firebaseUser.delete();else await api('delete');location.reload()}}));
  const save=make('button','Save profile');save.className='btn';form.append(save);
 }
 let signup=false, data={};
+let firebaseAuth=null, firebaseDb=null, firebaseUser=null;
+const usesFirebase=Boolean(window.incozentFirebaseConfig && window.firebase && !['localhost','127.0.0.1'].includes(location.hostname));
 async function api(path,body={}){
  const response=await fetch('/candidate/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
  if(!response.headers.get('content-type')?.includes('application/json'))throw Error('Candidate service unavailable.');
@@ -102,7 +104,7 @@ el('auth').onsubmit=async event=>{
  event.preventDefault();
  try{openProfile(await api(signup?'register':'login',{email:el('email').value,password:el('password').value}))}catch(error){report(error)}
 };
-el('logout').onclick=async()=>{try{await api('logout');location.reload()}catch(error){report(error)}};
+el('logout').onclick=async()=>{try{if(usesFirebase)await firebaseAuth.signOut();else await api('logout');location.reload()}catch(error){report(error)}};
 function menu(parent,items,select){
  parent.replaceChildren();
  for(const name of Object.keys(items)){
@@ -133,26 +135,51 @@ function openProfile(user){
    form.onsubmit=async e=>{
     e.preventDefault();const save=form.querySelector(".btn");save.disabled=true;
     const payload=JSON.stringify(data);
-    try{await api('save',data);if(payload===JSON.stringify(data))el('message').textContent='Profile saved in the local preview.'}catch(error){report(error)}finally{save.disabled=false}
+    try {
+     if(usesFirebase && firebaseDb && firebaseUser){
+      const profile=JSON.parse(JSON.stringify(data,(key,value)=>key==='content'?undefined:value));
+      await firebaseDb.collection('candidateProfiles').doc(firebaseUser.uid).set({email:firebaseUser.email,profile,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+      el('message').textContent='Profile saved.';
+     } else {
+      await api('save',data);
+      if(payload===JSON.stringify(data))el('message').textContent='Profile saved in the local preview.';
+     }
+    } catch(error){report(error)} finally {save.disabled=false}
    };
   });
  });
 }
-function setupGoogle(clientId){
- const script=document.createElement('script');
- script.src='https://accounts.google.com/gsi/client';
- script.onerror=()=>{el('googleNote').textContent='Google sign-in could not load. Please use email.'};
- script.onload=()=>{
-  google.accounts.id.initialize({client_id:clientId,callback:async response=>{
-   try{openProfile(await api('google',{credential:response.credential}))}catch(error){report(error)}
-  }});
-  el('googleLogin').replaceChildren();
-  el('googleNote').hidden=true;
-  google.accounts.id.renderButton(el('googleLogin'),{theme:'outline',size:'large',text:'signin_with',width:Math.min(400,el('auth').clientWidth)});
+function setupGoogle(){
+ const button=document.querySelector('#googleLogin button');
+ if(!button)return;
+ button.disabled=false;
+ button.onclick=async()=>{
+  try{await firebaseAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider())}
+  catch(error){report(error)}
  };
- document.head.append(script);
+ el('googleNote').textContent='Sign in securely with your Google account.';
 }
-api('me').then(user=>{
- if(user.email)openProfile(user);
- else if(user.googleClientId)setupGoogle(user.googleClientId);
-}).catch(report);
+async function openFirebaseProfile(user){
+ firebaseUser=user;
+ let profile={};
+ try{
+  const snapshot=await firebaseDb.collection('candidateProfiles').doc(user.uid).get();
+  if(snapshot.exists)profile=snapshot.data().profile||{};
+ }catch(error){el('message').textContent='Signed in. Enable Firestore to save profile changes.'}
+ openProfile({email:user.email,profile});
+}
+function startAuthentication(){
+ if(usesFirebase){
+  firebase.initializeApp(window.incozentFirebaseConfig);
+  firebaseAuth=firebase.auth();
+  firebaseDb=firebase.firestore();
+  firebaseAuth.onAuthStateChanged(user=>user?openFirebaseProfile(user):null);
+  setupGoogle();
+  return;
+ }
+ api('me').then(user=>{
+  if(user.email)openProfile(user);
+  else if(user.googleClientId)setupGoogle(user.googleClientId);
+ }).catch(report);
+}
+startAuthentication();
