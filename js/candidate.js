@@ -1,0 +1,158 @@
+const el=id=>document.getElementById(id);
+const address=['Country','State / Province / Region','City','Postal code'];
+const domains='Software engineering|Other engineering|Medicine|Law|Data analysis|Finance|Business operations|Life, Physical, and Social Science|Arts & Design|Language and Audio|Humanities|Miscellaneous'.split('|');
+const days='Sunday Monday Tuesday Wednesday Thursday Friday Saturday'.split(' ');
+const groups={
+ Resume:{'Personal info':['Full legal name','Email','Phone number','LinkedIn URL','?I don’t have a LinkedIn'],Resume:['Resume','Summary'],Education:['School','Degree','Start year','End year','Major','GPA'],'Work experience':['Company','Role','Start year','End year','?Present','Country','City','Description'],Projects:['Project Name','Description','Project URL'],Publications:['Publication','Publication URL'],Certifications:['Certification'],Awards:['Award'],Links:['LeetCode','GitHub','CodeChef','Codeforces','Portfolio URL','Other links'],Skills:['Skills','Languages',...'Football (American)|Basketball|Soccer|Cricket|Volleyball|Hockey|Golf|Shopping/Fashion'.split('|').map(x=>'?'+x),'Other hobbies']},
+ 'Location & work authorization':{'Location of residence':address,'Physical working location':['?Same as my location of residence',...address],'Legal attestation':['Date of birth','?I am legally authorized to work in the stated country','?I confirm my physical working location and will report changes']},
+ Availability:{Availability:['Availability to start','Custom start date','Preferred time commitment','Timezone'],'Working hours':days.flatMap(d=>['?'+d,d+' start',d+' end']),'Date-specific hours':['Exception date','?Unavailable','Start time','End time']},
+ 'Work preferences':{'Domain interests':[...domains,'Other interests'],'Minimum expected compensation':['?Full-time','Minimum annual salary (USD)','?Part-time','Minimum hourly rate (USD)']},
+ Communications:{'Communication channels':['?Looking for work','?Email','?Text message (SMS)'],'Opportunity types':['?Full-time opportunities','?Part-time opportunities','?Referral opportunities'],Marketing:['?Academy','?Newsletter','?Announcements','?Other'],General:['?Job opportunities','?Work-related updates','?Unsubscribe from all']},
+ Account:{Account:['Avatar','Email']},'Open roles':{'Open roles':[]}
+};
+const repeat=['Education','Work experience','Projects','Publications','Certifications','Awards','Links','Date-specific hours'];
+function make(tag,text){const n=document.createElement(tag);n.textContent=text;return n}
+function action(text,fn){const n=make('button',text);n.type='button';n.onclick=fn;return n}
+function render(form,name,keys,email){
+ form.replaceChildren();
+ const count=data[name+' count']||1;
+ for(let i=0;i<count;i++){
+ const box=document.createElement('div');
+ form.append(box);
+ const prefix=name+'/'+i+'/';
+ const inputs={};
+ for(const raw of keys){
+ const key=raw.replace(/^\?/,''),id=prefix+key;
+ const label=make('label',key);
+ const options=domains.includes(key)?['No preference','Interested','Less interested']:key==='Availability to start'?['','Immediately','After 1 week','After 2 weeks','Custom']:key==='Timezone'?['','UTC',...Intl.supportedValuesOf('timeZone')]:null;
+ const input=document.createElement(options?'select':/Summary|Description/.test(key)?'textarea':'input');
+ inputs[key]=input;
+ if(options)options.forEach(v=>input.add(new Option(v||'Select an option',v)));
+ else if(raw.startsWith('?'))input.type='checkbox';
+ else if(key==='Resume'||key==='Avatar')input.type='file';
+ else if(key.endsWith('URL'))input.type='url';
+ else if(key==='Phone number')input.type='tel';
+ else if(/date|birth/i.test(key))input.type='date';
+ else if(/time$| (start|end)$/.test(key))input.type='time';
+ else if(/year|USD|commitment/.test(key)){input.type='number';input.min=0;if(key.includes('commitment'))input.max=168}
+ if(key==='Preferred time commitment')input.placeholder='Hours per week';
+ if(key==='Skills'||key==='Languages')input.placeholder='Separate entries with commas';
+ if(['Full legal name','Phone number','LinkedIn URL','Availability to start','Preferred time commitment','Timezone'].includes(key)){label.append(' *');input.required=true}
+ if(input.type==='checkbox'){input.checked=!!data[id];label.prepend(input)}
+ else label.append(input);
+ box.append(label);
+ if(input.type==='file'){
+ const avatar=key==='Avatar';
+ input.accept=avatar?'image/png,image/jpeg,image/gif':'application/pdf';
+ const note=make('small',avatar?'JPG, PNG or GIF up to 2 MB':'PDF up to 5 MB');
+ label.append(note);
+ if(data[id])label.append(make('p',data[id].name),action('Remove',()=>{delete data[id];render(form,name,keys,email)}));
+ input.onchange=()=>{
+ const file=input.files[0];if(!file)return;
+ if(file.size>(avatar?2:5)*1000000||!input.accept.split(',').includes(file.type)){input.value='';note.textContent='Invalid file type or size.';return}
+ const reader=new FileReader();
+ reader.onload=()=>{data[id]={name:file.name,content:reader.result};note.textContent='Ready to save'};
+ reader.readAsDataURL(file);
+ };
+ continue;
+ }
+ if(key==='Email'&&input.type!=='checkbox'){input.value=email;input.readOnly=true;continue}
+ if(input.type!=='checkbox')input.value=data[id]||'';
+ input.oninput=()=>{
+ data[id]=input.type==='checkbox'?input.checked:input.value;
+ el('message').textContent='Unsaved changes';
+ sync();
+ };
+ }
+ function sync(){
+ function disable(k,off){if(inputs[k])inputs[k].disabled=off}
+ disable('LinkedIn URL',inputs['I don’t have a LinkedIn']?.checked);
+ disable('End year',inputs.Present?.checked);
+ disable('Custom start date',inputs['Availability to start']?.value!=='Custom');
+ if(name==='Physical working location')address.forEach(k=>disable(k,inputs['Same as my location of residence'].checked));
+ days.forEach(d=>{disable(d+' start',!inputs[d]?.checked);disable(d+' end',!inputs[d]?.checked)});
+ }
+ sync();
+ if(i>0&&i===count-1)box.append(action('Remove entry',()=>{keys.forEach(k=>delete data[prefix+k.replace(/^\?/,'')]);data[name+' count']=count-1;render(form,name,keys,email)}));
+ }
+ if(repeat.includes(name))form.append(action('+ Add another entry',()=>{data[name+' count']=count+1;render(form,name,keys,email)}));
+ if(name==='Personal info')form.append(make('small','LinkedIn verification is unavailable in this preview.'));
+ if(name==='Account')form.append(make('p','Payout preferences, email changes and passkeys are unavailable in this preview.'),action('Delete account',async()=>{if(confirm('Delete this local profile and all its files?')){await api('delete');location.reload()}}));
+ const save=make('button','Save profile');save.className='btn';form.append(save);
+}
+let signup=false, data={};
+async function api(path,body={}){
+ const response=await fetch('/candidate/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ if(!response.headers.get('content-type')?.includes('application/json'))throw Error('Candidate service unavailable.');
+ const result=await response.json();
+ if(!response.ok)throw Error(result.error);
+ return result;
+}
+function report(error){el('message').textContent=error.message}
+el('switcher').onclick=()=>{
+ signup=!signup;
+ el('auth').querySelector('h1').textContent=signup?'Create your profile':'Candidate login';
+ el('auth').querySelector('p').textContent=signup?'Use a test email and a unique preview password.':'Log in to manage your profile and explore open roles.';
+ el('password').autocomplete=signup?'new-password':'current-password';
+ el('enter').textContent=signup?'Create account':'Log in';
+ el('switcher').textContent=signup?'Already registered? Log in':'New here? Create an account';
+ el('message').textContent='';
+};
+el('auth').onsubmit=async event=>{
+ event.preventDefault();
+ try{openProfile(await api(signup?'register':'login',{email:el('email').value,password:el('password').value}))}catch(error){report(error)}
+};
+el('logout').onclick=async()=>{try{await api('logout');location.reload()}catch(error){report(error)}};
+function menu(parent,items,select){
+ parent.replaceChildren();
+ for(const name of Object.keys(items)){
+  const b=document.createElement('button');
+  b.textContent=name;
+  b.onclick=()=>{
+   for(const item of parent.children)item.classList.toggle('chosen',b===item);
+   el('message').textContent='';
+   select(name);
+  };
+  parent.append(b);
+ }
+ parent.firstChild.click();
+}
+function openProfile(user){
+ data=user.profile;
+ el('auth').reset();el('auth').hidden=true;el('profile').hidden=el('logout').hidden=false;
+ el('identity').textContent=user.email;
+ menu(document.querySelector('nav'),groups,group=>{
+  menu(document.querySelector('aside'),groups[group],name=>{
+   const area=el('fields');
+   area.replaceChildren();
+   const title=document.createElement('h2');title.textContent=name;area.append(title);
+   if(name==='Open roles'){area.append('No roles are listed yet. Check back for updates.');return}
+   const form=document.createElement('form');
+   render(form,name,groups[group][name],user.email);
+   area.append(form);
+   form.onsubmit=async e=>{
+    e.preventDefault();const save=form.querySelector(".btn");save.disabled=true;
+    const payload=JSON.stringify(data);
+    try{await api('save',data);if(payload===JSON.stringify(data))el('message').textContent='Profile saved in the local preview.'}catch(error){report(error)}finally{save.disabled=false}
+   };
+  });
+ });
+}
+function setupGoogle(clientId){
+ const script=document.createElement('script');
+ script.src='https://accounts.google.com/gsi/client';
+ script.onerror=()=>{el('googleNote').textContent='Google sign-in could not load. Please use email.'};
+ script.onload=()=>{
+  google.accounts.id.initialize({client_id:clientId,callback:async response=>{
+   try{openProfile(await api('google',{credential:response.credential}))}catch(error){report(error)}
+  }});
+  el('googleLogin').replaceChildren();
+  el('googleNote').hidden=true;
+  google.accounts.id.renderButton(el('googleLogin'),{theme:'outline',size:'large',text:'signin_with',width:Math.min(400,el('auth').clientWidth)});
+ };
+ document.head.append(script);
+}
+api('me').then(user=>{
+ if(user.email)openProfile(user);
+ else if(user.googleClientId)setupGoogle(user.googleClientId);
+}).catch(report);

@@ -205,22 +205,16 @@ document.addEventListener('DOMContentLoaded', () => {
   requestAnimationFrame(tick);
 });
 
-const programs = [
-  ['facial-biometric-data','assets/hero_biometric_ai.jpg'],
-  ['computer-vision-data','assets/qa_dashboard_tech.jpg'],
-  ['egocentric-data','assets/data_collection_field.jpg'],
-  ['robotics-physical-ai','https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=1000&q=85'],
-  ['autonomous-driving','https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=1000&q=85']
-];
+const programs = ['facial-biometric-data', 'computer-vision-data', 'egocentric-data', 'robotics-physical-ai', 'autonomous-driving'];
 const programList = document.querySelector('.program-list');
 const programView = document.querySelector('.program-view');
-programs.forEach(([slug,src],index) => {
+programs.forEach((slug,index) => {
   const data = window.solutionsData.find(item => item.slug === slug);
   const button = document.createElement('button');
   button.setAttribute('aria-controls','program-view');
   button.innerHTML = '<span>0'+(index+1)+'</span>'+data.title;
   const article = document.createElement('article');
-  article.innerHTML = `<img alt="" src="${src}"><div><h3>${data.title}</h3>
+  article.innerHTML = `<img alt="" src="assets/programs/${slug}.jpg"><div><h3>${data.title}</h3>
     <p>${data.shortDesc}</p><p class="uses">${data.applications}</p>
     <a href="solutions/${slug}.html">View solution →</a></div>`;
   article.querySelector('img').onerror = event => {

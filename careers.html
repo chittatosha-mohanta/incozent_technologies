@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Careers — Incozent</title>
+<meta name="description" content="Explore work in field collection, annotation and data quality at Incozent.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+<link rel="stylesheet" href="css/style.css?v=5">
+<link rel="stylesheet" href="css/careers.css"></head>
+<body>
+<div class="notice">Interested in data collection? <a href="join-participant-network.html">Explore the participant network →</a></div>
+
+<header class="site-header" id="site-header"></header>
+
+<main>
+  <section class="jobs">
+    <span><i class="fa-solid fa-rocket" aria-hidden="true"></i> Careers at Incozent</span>
+    <h1>Help AI understand the world<br> through real people’s eyes</h1>
+    <a class="btn btn-primary" id="roles" href="candidate.html">View open roles</a>
+    <img src="assets/careers.jpg" alt="Colleagues working together around a table">
+  </section>
+  <section class="section">
+    <div class="container">
+      <h2 class="section-heading">What our teams do</h2>
+      <div class="grid grid-3" style="margin-top:32px">
+        <article class="card"><h3>Field collection</h3><p>Coordinate sessions, explain consent to participants and capture data across devices and locations.</p></article>
+        <article class="card"><h3>Annotation</h3><p>Label objects and actions in images and video, and flag unclear examples for review.</p></article>
+        <article class="card"><h3>Quality review</h3><p>Check files for missing details, duplicate samples and inconsistent labels before delivery.</p></article>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="site-footer" id="site-footer"></footer>
+
+<script src="js/config.js?v=5"></script>
+<script src="content/solutions-data.js"></script>
+<script src="js/layout.js?v=5"></script>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+ const roles=document.querySelector('#roles');
+ if(location.origin==='http://127.0.0.1:8186') roles.href='http://127.0.0.1:8197/candidate.html';
+ const login=document.querySelector('.nav-cta');
+ login.href=roles.href;
+ login.textContent='Log in';
+});
+</script></body>
+</html>
