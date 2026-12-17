@@ -60,3 +60,10 @@
 .portal #fields .opportunity-rail button[aria-current=page]{background:#234daa;color:white}
 .opportunity-rail button span:first-child{font-size:20px}
 .opportunity-panel{padding:20px}.opportunity-shell [hidden]{display:none}
+#dashboard .opportunity-shell{display:block}
+body:has(#dashboard:not([hidden])){--rail-width:clamp(78px,9vw,120px);padding-left:var(--rail-width)}
+body:has(#dashboard:not([hidden])) .portal{max-width:1440px;margin:0 auto;padding:24px clamp(12px,3vw,48px)}
+#dashboard .opportunity-rail{position:fixed;inset:0 auto 0 0;width:var(--rail-width);box-sizing:border-box;overflow-y:auto;align-content:start;border-radius:0;padding:16px 5px;z-index:3}
+#dashboard .opportunity-rail button{display:grid;justify-items:center;padding:10px 0;font-size:12px;border-radius:9px}
+#dashboard .opportunity-rail button[aria-current=page]{background:#234daa;color:white}
+#dashboard [hidden],#profile[hidden]{display:none}
