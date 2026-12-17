@@ -1,21 +1,10 @@
 const el=id=>document.getElementById(id);
-const address=['Country','State / Province / Region','City','Postal code'];
-const domains='Software engineering|Other engineering|Medicine|Law|Data analysis|Finance|Business operations|Life, Physical, and Social Science|Arts & Design|Language and Audio|Humanities|Miscellaneous'.split('|');
-const days='Sunday Monday Tuesday Wednesday Thursday Friday Saturday'.split(' ');
-const groups={
- Resume:{'Personal info':['Full legal name','Email','Phone number','LinkedIn URL','?I don’t have a LinkedIn'],Resume:['Resume','Summary'],Education:['School','Degree','Start year','End year','Major','GPA'],'Work experience':['Company','Role','Start year','End year','?Present','Country','City','Description'],Projects:['Project Name','Description','Project URL'],Publications:['Publication','Publication URL'],Certifications:['Certification'],Awards:['Award'],Links:['LeetCode','GitHub','CodeChef','Codeforces','Portfolio URL','Other links'],Skills:['Skills','Languages',...'Football (American)|Basketball|Soccer|Cricket|Volleyball|Hockey|Golf|Shopping/Fashion'.split('|').map(x=>'?'+x),'Other hobbies']},
- 'Location & work authorization':{'Location of residence':address,'Physical working location':['?Same as my location of residence',...address],'Legal attestation':['Date of birth','?I am legally authorized to work in the stated country','?I confirm my physical working location and will report changes']},
- Availability:{Availability:['Availability to start','Custom start date','Preferred time commitment','Timezone'],'Working hours':days.flatMap(d=>['?'+d,d+' start',d+' end']),'Date-specific hours':['Exception date','?Unavailable','Start time','End time']},
- 'Work preferences':{'Domain interests':[...domains,'Other interests'],'Minimum expected compensation':['?Full-time','Minimum annual salary (USD)','?Part-time','Minimum hourly rate (USD)']},
- Communications:{'Communication channels':['?Looking for work','?Email','?Text message (SMS)'],'Opportunity types':['?Full-time opportunities','?Part-time opportunities','?Referral opportunities'],Marketing:['?Academy','?Newsletter','?Announcements','?Other'],General:['?Job opportunities','?Work-related updates','?Unsubscribe from all']},
- Account:{Account:['Avatar','Email']}
-};
-const repeat=['Education','Work experience','Projects','Publications','Certifications','Awards','Links','Date-specific hours'];
+
 function make(tag,text){const n=document.createElement(tag);n.textContent=text;return n}
 function action(text,fn){const n=make('button',text);n.type='button';n.onclick=fn;return n}
 function render(form,name,keys,email){
  form.replaceChildren();
- const count=data[name+' count']||1;
+ const count=Math.min(25,Math.max(1,Number(data[name+' count'])||1));
  for(let i=0;i<count;i++){
  const box=document.createElement('div');
  form.append(box);
@@ -51,7 +40,8 @@ function render(form,name,keys,email){
  const file=input.files[0];if(!file)return;
  if(file.size>(avatar?2:5)*1000000||!input.accept.split(',').includes(file.type)){input.value='';note.textContent='Invalid file type or size.';return}
  const reader=new FileReader();
- reader.onload=()=>{data[id]={name:file.name,content:reader.result};note.textContent='Ready to save'};
+ const draft=data;
+ reader.onload=()=>{if(data!==draft)return;draft[id]={name:file.name,content:reader.result};note.textContent='Ready to save'};
  reader.readAsDataURL(file);
  };
  continue;
@@ -75,14 +65,46 @@ function render(form,name,keys,email){
  sync();
  if(i>0&&i===count-1)box.append(action('Remove entry',()=>{keys.forEach(k=>delete data[prefix+k.replace(/^\?/,'')]);data[name+' count']=count-1;render(form,name,keys,email)}));
  }
- if(repeat.includes(name))form.append(action('+ Add another entry',()=>{data[name+' count']=count+1;render(form,name,keys,email)}));
+ if(repeat.includes(name)&&count<25)form.append(action('+ Add another entry',()=>{data[name+' count']=count+1;render(form,name,keys,email)}));
  if(name==='Personal info')form.append(make('small','LinkedIn verification is unavailable in this preview.'));
-if(name==='Account')form.append(make('p','Payout preferences, email changes and passkeys are unavailable in this preview.'),action('Delete account',async()=>{if(confirm('Delete this profile and all its files?')){if(usesFirebase&&firebaseUser)await firebaseUser.delete();else await api('delete');location.reload()}}));
+ if(name==='Account')form.append(action('Delete account',async()=>{
+  if(!confirm('Permanently delete this account and profile?'))return;
+  try {
+   if(usesFirebase){
+    await profileRequest('DELETE');
+    await firebaseAuth.signOut();
+   }else await api('delete');
+   location.reload();
+  }catch(error){report(error)}
+ }));
  const save=make('button','Save profile');save.className='btn';form.append(save);
 }
 let signup=false, data={};
-let firebaseAuth=null, firebaseDb=null, firebaseUser=null;
-const usesFirebase=Boolean(window.incozentFirebaseConfig && window.firebase && !['localhost','127.0.0.1'].includes(location.hostname));
+let firebaseAuth=null, firebaseUser=null;
+const usesFirebase=!['localhost','127.0.0.1','[::1]'].includes(location.hostname);
+async function profileRequest(method, profile){
+ const user=firebaseAuth?.currentUser;
+ if(!user)throw Error('Please sign in again.');
+ const token=await user.getIdToken();
+ const response=await fetch('/api/candidate-profile',{
+  method,cache:'no-store',
+  headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+  body:profile===undefined?undefined:JSON.stringify(profile)
+ });
+ if(!response.ok){
+  const result=await response.json().catch(()=>({}));
+  throw Error(result.error || 'Your request could not be completed. Please sign in and retry.');
+ }
+ return response.status===204?null:response.json();
+}
+function clearCandidate(){
+ firebaseUser=null;data={};
+ for(const id of ['profile','dashboard','logout'])el(id).hidden=true;
+ for(const id of ['dashboard','fields','identity','message'])el(id).replaceChildren();
+ document.querySelector('#profile nav').replaceChildren();
+ document.querySelector('#profile aside').replaceChildren();
+ el('auth').reset();el('auth').hidden=false;
+}
 async function api(path,body={}){
  const response=await fetch('/candidate/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
  if(!response.headers.get('content-type')?.includes('application/json'))throw Error('Candidate service unavailable.');
@@ -232,9 +254,9 @@ function openProfile(user){
     e.preventDefault();const save=form.querySelector(".btn");save.disabled=true;
     const payload=JSON.stringify(data);
     try {
-     if(usesFirebase && firebaseDb && firebaseUser){
+     if(usesFirebase){
       const profile=JSON.parse(JSON.stringify(data,(key,value)=>key==='content'?undefined:value));
-      await firebaseDb.collection('candidateProfiles').doc(firebaseUser.uid).set({email:firebaseUser.email,profile,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+      await profileRequest('PUT',profile);
       el('message').textContent='Profile saved.';
      } else {
       await api('save',data);
@@ -271,10 +293,9 @@ async function openFirebaseProfile(user){
  el('fields').textContent='Loading your profile…';
  let profile={};
  try{
-  const snapshot=await firebaseDb.collection('candidateProfiles').doc(user.uid).get();
-  if(snapshot.exists)profile=snapshot.data().profile||{};
+  profile=(await profileRequest('GET')).profile;
  }catch(error){
-  el('fields').textContent='Your profile could not be loaded. Reload to retry.';
+  if(firebaseAuth.currentUser?.uid===uid)el('fields').textContent='Your profile could not be loaded. Reload to retry.';
   return;
  }
  if(firebaseAuth.currentUser?.uid!==uid)return;
@@ -282,10 +303,17 @@ async function openFirebaseProfile(user){
 }
 function startAuthentication(){
  if(usesFirebase){
+  if(!window.firebase || !window.incozentFirebaseConfig){
+   el('enter').disabled=true;
+   report(Error('Sign-in is temporarily unavailable.'));
+   return;
+  }
   firebase.initializeApp(window.incozentFirebaseConfig);
   firebaseAuth=firebase.auth();
-  firebaseDb=firebase.firestore();
-  firebaseAuth.onAuthStateChanged(user=>user?openFirebaseProfile(user):null);
+  firebaseAuth.onAuthStateChanged(user=>{
+   clearCandidate();
+   if(user)openFirebaseProfile(user);
+  });
   setupGoogle();
   return;
  }
