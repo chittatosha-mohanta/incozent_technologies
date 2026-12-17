@@ -2,7 +2,7 @@
 <title>Candidate portal — Incozent</title>
 <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/careers.css"></head>
 <body><main class="portal">
-<header><a href="careers.html">← Incozent Careers</a><small>Local preview · Use test details only</small><button id="logout" hidden>Log out</button></header>
+<header><a href="careers.html">← Incozent Careers</a><small>Candidate profile · Google sign-in</small><button id="logout" hidden>Log out</button></header>
 <form id="auth" method="post">
 <h1>Candidate login</h1><p>Log in to manage your profile and explore open roles.</p>
 <div id="googleLogin">
@@ -18,4 +18,9 @@
 <nav aria-label="Profile sections"></nav>
 <div class="editor"><aside></aside><div id="fields"></div></div>
 </section><p role="status" id="message"></p>
-</main><script src="js/candidate.js"></script></body></html>
+</main>
+<script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/candidate.js"></script></body></html>

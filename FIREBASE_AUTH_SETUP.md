@@ -89,11 +89,27 @@ await fetch("/api/candidate/session", {
 
 The server must verify the ID token with the Firebase Admin SDK, then create the application session. Do not trust an email address sent directly by the browser. Store only the profile fields needed for candidate applications.
 
-## 8. Configure production environment variables
+## 8. Create Firestore and publish the profile rules
+
+Create a Cloud Firestore database in the Firebase console. Choose **Standard edition**, select a region close to your users, and start in production mode. Publish the rules from `firestore.rules` so each candidate can access only their own `candidateProfiles/{userId}` document.
+
+The current Firebase console showed a temporary quota error while creating this database. Retry the setup after the project quota is available.
+
+If you use the Firebase CLI, the rules can be deployed with:
+
+```bash
+npm install -g firebase-tools
+firebase login
+firebase use incozent-1d1b4
+firebase init firestore
+firebase deploy --only firestore:rules
+```
+
+## 9. Configure production environment variables
 
 Add the Firebase values to the hosting provider's production environment. Use the same `VITE_` names used in `.env.local`, then rebuild and deploy the site. Add the production URL to Firebase's authorized domains before testing.
 
-## 9. Test the complete flow
+## 10. Test the complete flow
 
 Test registration and sign-in with a test Google account, refresh the page, log out, sign back in, and confirm the profile persists. Also test a second account and verify that one account cannot read another account's profile.
 
