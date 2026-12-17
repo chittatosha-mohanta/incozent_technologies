@@ -102,7 +102,26 @@ el('switcher').onclick=()=>{
 };
 el('auth').onsubmit=async event=>{
  event.preventDefault();
- try{openProfile(await api(signup?'register':'login',{email:el('email').value,password:el('password').value}))}catch(error){report(error)}
+ try{
+  const email=el('email').value;
+  const password=el('password').value;
+  if(usesFirebase){
+   if(signup)await firebaseAuth.createUserWithEmailAndPassword(email,password);
+   else await firebaseAuth.signInWithEmailAndPassword(email,password);
+  }else{
+   openProfile(await api(signup?'register':'login',{email,password}));
+  }
+ }catch(error){
+  if(error?.code==='auth/operation-not-allowed'){
+   report(Error('Email/password sign-in is not enabled yet. Use Sign in through Google.'));
+  }else if(error?.code==='auth/email-already-in-use'){
+   report(Error('That email already has a profile. Switch to Log in.'));
+  }else if(error?.code==='auth/invalid-credential' || error?.code==='auth/wrong-password'){
+   report(Error('The email or password is incorrect.'));
+  }else{
+   report(error);
+  }
+ }
 };
 el('logout').onclick=async()=>{try{if(usesFirebase)await firebaseAuth.signOut();else await api('logout');location.reload()}catch(error){report(error)}};
 function menu(parent,items,select){
