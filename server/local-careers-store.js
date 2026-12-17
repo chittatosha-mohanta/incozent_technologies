@@ -46,6 +46,14 @@ function openStore(filename) {
     CREATE TABLE IF NOT EXISTS students (
       uid TEXT PRIMARY KEY NOT NULL, email TEXT NOT NULL, revision TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS opportunities (
+      id TEXT PRIMARY KEY, title TEXT NOT NULL, kind TEXT NOT NULL, specialty TEXT NOT NULL,
+      description TEXT NOT NULL, author TEXT NOT NULL, published INTEGER NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS applications (
+      role TEXT NOT NULL REFERENCES opportunities(id), uid TEXT NOT NULL REFERENCES students(uid) ON DELETE CASCADE,
+      submitted INTEGER NOT NULL, PRIMARY KEY(role,uid)
+    );
     CREATE TABLE IF NOT EXISTS documents (
       uid TEXT NOT NULL REFERENCES students ON DELETE CASCADE,
       field TEXT NOT NULL, name TEXT NOT NULL, bytes BLOB NOT NULL,
@@ -129,7 +137,27 @@ function openStore(filename) {
     return db.prepare('DELETE FROM students WHERE uid=? AND revision=?').run(uid, revision).changes === 1 ||
       (revision === 'new' && currentRevision(uid) === 'new');
   }
-  return {load, save, remove, close: () => db.close()};
+  function listRoles(uid) {
+    return db.prepare(`SELECT id,title,kind,specialty,description,
+      EXISTS(SELECT 1 FROM applications WHERE role=id AND uid=?) AS applied
+      FROM opportunities ORDER BY published DESC, id`).all(uid);
+  }
+  function publish(uid, role) {
+    const id = randomUUID();
+    db.prepare('INSERT INTO opportunities VALUES (?,?,?,?,?,?,?)')
+      .run(id, role.title, role.kind, role.specialty, role.description, uid, Date.now());
+    return id;
+  }
+  function apply(uid, role) {
+    if (!version.get(uid)) return 'Save your profile before applying.';
+    if (!db.prepare('SELECT id FROM opportunities WHERE id=?').get(role)) return 'Role no longer available.';
+    db.prepare('INSERT INTO applications VALUES (?,?,?) ON CONFLICT(role,uid) DO NOTHING').run(role,uid,Date.now());
+  }
+  function applicants(role) {
+    return db.prepare(`SELECT students.email FROM applications JOIN students USING(uid)
+      WHERE role=? ORDER BY submitted`).all(role);
+  }
+  return {listRoles, publish, apply, applicants, load, save, remove, close: () => db.close()};
 }
 
 module.exports = {openStore};

@@ -163,7 +163,7 @@ function menu(parent,items,select){
  parent.firstChild.click();
 }
 function showOpportunities(area){
- const roles=[
+ let roles=localCareers?[]:[
   ['Computer Vision Annotator','Project-based','Vision','Review object boundaries and label street scenes.'],
   ['Speech Data Reviewer','Project-based','Audio','Review recordings for clarity and transcription accuracy.'],
   ['Robotics Video Reviewer','Project-based','Video','Identify actions in first-person robotics footage.'],
@@ -188,17 +188,91 @@ function showOpportunities(area){
  function draw(){
   grid.replaceChildren();
   for(const button of switches.children)button.setAttribute('aria-pressed',String(button.textContent===type));
-  for(const [name,kind,domain,description] of roles){
+  for(const [name,kind,domain,description,role] of roles){
    if(kind!==type || (filter.selectedIndex>0 && domain!==filter.value) ||
     !(name+' '+description).toLowerCase().includes(search.value.trim().toLowerCase()))continue;
    const card=make('article','');
    card.append(make('small',domain),make('h3',name),make('p',description));grid.append(card);
+   if(role){
+    const applyButton=action(role.applied?'Applied':'Apply with my profile',async()=>{
+     applyButton.disabled=true;
+     try{
+      await requestRoles({action:'apply',role:role.id});
+      role.applied=true;
+      draw();
+      status.textContent='Application submitted.';
+     }catch(error){applyButton.disabled=false;status.textContent=error.message}
+    });
+    applyButton.disabled=Boolean(role.applied);card.append(applyButton);
+    if(isAdmin){
+     const list=make('ul','');
+     card.append(action('View applicants',async()=>{
+      try{
+       const applicants=await requestRoles(null,'?applicants='+encodeURIComponent(role.id));
+       list.replaceChildren(...applicants.map(person=>make('li',person.email)));
+       if(!applicants.length)list.append(make('li','No applications yet.'));
+      }catch(error){status.textContent=error.message}
+     }),list);
+    }
+   }
   }
-  if(!grid.children.length)grid.append(make('p','No matches. Try another search or specialty.'));
+  if(!grid.children.length && (!localCareers || loaded))grid.append(make('p',roles.length?'No matches. Try another search or specialty.':'No opportunities published yet.'));
  }
  search.oninput=filter.onchange=draw;
  tools.append(search,filter);
- board.append(title,make('p','Sample opportunities · Applications are closed'),switches,tools,grid);
+ const status=make('p',localCareers?'Loading opportunities…':'Sample opportunities · Applications are closed');
+ status.setAttribute('role','status');
+ const adminArea=make('div','');
+ board.append(title,adminArea,status,switches,tools,grid);
+ let loaded=false,isAdmin=false;
+ const owner=firebaseAuth?.currentUser;
+ async function requestRoles(body,query=''){
+  if(!owner || firebaseAuth.currentUser!==owner)throw Error('Sign in again.');
+  const response=await fetch('/api/opportunities'+query,{
+   method:body?'POST':'GET',cache:'no-store',
+   headers:{Authorization:'Bearer '+await owner.getIdToken(),'Content-Type':'application/json'},
+   body:body?JSON.stringify(body):undefined
+  });
+  if(!response.ok){
+   const problem=await response.json().catch(()=>({}));
+   throw Error(problem.error||'Opportunities could not be loaded. Refresh to retry.');
+  }
+  return response.json();
+ }
+ function publishForm(){
+  const details=document.createElement('details'),form=document.createElement('form');
+  details.append(make('summary','Publish an opportunity'),form);
+  for(const [key,label,limit] of [['title','Role title',120],['specialty','Specialty',80],['kind','Role type'],['description','Role description',4000]]){
+   const field=document.createElement(key==='kind'?'select':key==='description'?'textarea':'input');
+   if(key==='kind')for(const item of ['Project-based','One-time'])field.add(new Option(item,item));
+   if(limit)field.maxLength=limit;
+   field.name=key;field.required=true;
+   const wrapper=make('label',label);wrapper.append(field);form.append(wrapper);
+  }
+  const submit=make('button','Publish role');submit.className='btn';form.append(submit);
+  form.onsubmit=async event=>{
+   event.preventDefault();submit.disabled=true;
+   const role=Object.fromEntries(new FormData(form));
+   try{
+    const {id}=await requestRoles({...role,action:'publish'});
+    roles.unshift([role.title,role.kind,role.specialty,role.description,{id,applied:false}]);
+    type=role.kind;search.value='';setSpecialties();draw();form.reset();details.open=false;
+    status.textContent='Role published.';
+   }catch(error){status.textContent=error.message}finally{submit.disabled=false}
+  };
+  adminArea.append(details);
+ }
+ function setSpecialties(){
+  filter.replaceChildren(new Option('All specialties',''));
+  for(const value of [...new Set(roles.map(role=>role[2]))].sort())filter.add(new Option(value,value));
+ }
+ if(localCareers)requestRoles().then(result=>{
+  roles=result.roles.map(role=>[role.title,role.kind,role.specialty,role.description,role]);
+  loaded=true;isAdmin=result.admin;status.textContent='';
+  if(isAdmin)publishForm();
+  setSpecialties();draw();
+ }).catch(error=>{status.textContent=error.message});
+
  const shell=make('div',''),rail=make('div','');
  shell.className='opportunity-shell';rail.className='opportunity-rail';
  rail.setAttribute('role','navigation');rail.setAttribute('aria-label','Candidate navigation');

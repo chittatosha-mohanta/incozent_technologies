@@ -32,7 +32,8 @@ function createServer(store, auth) {
     if (req.headers.host !== host || (req.headers.origin && req.headers.origin !== origin)) return send(403);
     try {
       const {pathname} = new URL(req.url, origin);
-      if (pathname !== '/api/candidate-profile') {
+      const roles = pathname === '/api/opportunities';
+      if (!roles && pathname !== '/api/candidate-profile') {
         if (!['GET', 'HEAD'].includes(req.method)) return send(405);
         let file = pathname.slice(1) || 'careers.html';
         if (file === 'careers' || file === 'candidate') file += '.html';
@@ -48,7 +49,7 @@ function createServer(store, auth) {
         return res.end(req.method === 'HEAD' ? undefined : bytes);
       }
 
-      if (!['GET', 'PUT', 'DELETE'].includes(req.method)) return send(405);
+      if (!(roles ? ['GET','POST'] : ['GET','PUT','DELETE']).includes(req.method)) return send(405);
       const token = /^Bearer (\S+)$/.exec(req.headers.authorization || '')?.[1];
       if (!token) return send(401, {error:'Please sign in.'});
       let user;
@@ -59,9 +60,15 @@ function createServer(store, auth) {
           'auth/user-disabled', 'auth/user-not-found'].includes(error.code)) throw error;
         return send(401, {error:'Please sign in again.'});
       }
+      const admin = Boolean(process.env.CAREERS_ADMIN_UID) && user.uid === process.env.CAREERS_ADMIN_UID;
+      if (roles && req.method === 'GET') {
+        const role = new URL(req.url, origin).searchParams.get('applicants');
+        if (role !== null) return admin ? send(200, store.applicants(role)) : send(403);
+        return send(200, {admin, roles: store.listRoles(user.uid)});
+      }
       if (req.method === 'GET') return send(200, store.load(user.uid));
       const revision = req.headers['x-profile-revision'];
-      if (!revision) return send(428, {error:'Reload your profile before making changes.'});
+      if (!roles && !revision) return send(428, {error:'Reload your profile before making changes.'});
       const conflict = {error:'This profile changed in another session. Reload before saving again.'};
       if (req.method === 'DELETE') {
         if (!Number.isFinite(user.auth_time) || Date.now()/1000 - user.auth_time > 300) {
@@ -75,10 +82,24 @@ function createServer(store, auth) {
       let length = 0;
       for await (const chunk of req) {
         length += chunk.length;
-        if (length > 10_000_000) return send(413, {error:'Profile exceeds the upload limit.'});
+        if (length > (roles ? 32_000 : 10_000_000)) return send(413, {error:'Profile exceeds the upload limit.'});
         chunks.push(chunk);
       }
-      const updated = store.save(user.uid, user.email, JSON.parse(Buffer.concat(chunks).toString()), revision);
+      const body = JSON.parse(Buffer.concat(chunks).toString());
+      if (roles) {
+        if (body?.action === 'apply' && typeof body.role === 'string') {
+          const error = store.apply(user.uid, body.role);
+          return error ? send(409, {error}) : send(200, {applied:true});
+        }
+        if (!admin) return send(403);
+        const validText = (key, limit) => typeof body?.[key] === 'string' && body[key].trim() && body[key].length <= limit;
+        if (body?.action !== 'publish' || !validText('title',120) || !validText('specialty',80) ||
+            !validText('description',4000) || !['Project-based','One-time'].includes(body.kind)) {
+          return send(400,{error:'Enter a title, specialty, description and role type.'});
+        }
+        return send(201,{id:store.publish(user.uid,body)});
+      }
+      const updated = store.save(user.uid, user.email, body, revision);
       return updated ? send(200, {revision: updated}) : send(409, conflict);
     } catch (error) {
       if (error instanceof RangeError || error instanceof SyntaxError) {
