@@ -180,12 +180,31 @@ function setupGoogle(){
 }
 async function openFirebaseProfile(user){
  firebaseUser=user;
+ const uid=user.uid;
+ el('auth').reset();
+ el('auth').hidden=true;
+ el('profile').hidden=false;
+ el('logout').hidden=false;
+ el('identity').textContent=user.email;
+ menu(document.querySelector('nav'),{'Open roles':[],Profile:[]},name=>{
+  document.querySelector('aside').replaceChildren();
+  el('fields').textContent=name==='Open roles'?'No roles are listed yet. Check back for updates.':'Loading your profile…';
+ });
+ let viewingRoles=true;
+ const nav=document.querySelector('nav');
+ nav.onclick=()=>{viewingRoles=nav.firstChild.classList.contains('chosen')};
  let profile={};
  try{
   const snapshot=await firebaseDb.collection('candidateProfiles').doc(user.uid).get();
   if(snapshot.exists)profile=snapshot.data().profile||{};
- }catch(error){el('message').textContent='Signed in. Enable Firestore to save profile changes.'}
+ }catch(error){
+  el('message').textContent='Your profile could not be loaded. Reload to retry.';
+  return;
+ }
+ if(firebaseAuth.currentUser?.uid!==uid)return;
+ nav.onclick=null;
  openProfile({email:user.email,profile});
+ if(viewingRoles)Array.from(nav.children).find(button=>button.textContent==='Open roles')?.click();
 }
 function startAuthentication(){
  if(usesFirebase){
