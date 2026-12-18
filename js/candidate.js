@@ -67,8 +67,8 @@ function render(form,name,keys,email){
  }
  if(repeat.includes(name)&&count<25)form.append(action('+ Add another entry',()=>{data[name+' count']=count+1;render(form,name,keys,email)}));
  if(name==='Personal info')form.append(make('small','LinkedIn verification is unavailable in this preview.'));
- if(name==='Account')form.append(action(localCareers?'Delete local profile':'Delete account',async()=>{
-  if(!confirm(localCareers?'Delete the profile and documents stored on this Mac?':'Permanently delete this account and profile?'))return;
+ if(name==='Account')form.append(action(usesFirebase?'Delete saved profile':'Delete account',async()=>{
+  if(!confirm(usesFirebase?'Permanently delete your saved profile, applications and documents?':'Permanently delete this account and profile?'))return;
   try {
    if(usesFirebase){
     await profileRequest('DELETE');
@@ -84,13 +84,27 @@ let firebaseAuth=null, firebaseUser=null;
 const localCareers=location.origin==='http://localhost:8210';
 let profileRevision=null;
 const usesFirebase=localCareers||!['localhost','127.0.0.1','[::1]'].includes(location.hostname);
+let backendOrigin;
+async function careersUrl(path){
+ if(localCareers)return path;
+ if(!backendOrigin){
+  const response=await fetch('/api/careers-origin',{cache:'no-store',redirect:'error'});
+  if(!response.ok)throw Error('The Careers backend is offline. Please try again later.');
+  const {origin}=await response.json();
+  const target=new URL(origin);
+  if(target.protocol!=='https:' || target.origin!==origin)throw Error('Careers backend configuration is invalid.');
+  backendOrigin=origin;
+ }
+ return backendOrigin+path;
+}
 async function profileRequest(method, profile){
  const user=firebaseAuth?.currentUser;
  if(!user)throw Error('Please sign in again.');
  const token=await user.getIdToken();
- const response=await fetch('/api/candidate-profile',{
+ const response=await fetch(await careersUrl('/api/candidate-profile'),{
+  redirect:'error',credentials:'omit',
   method,cache:'no-store',
-  headers:{...(localCareers && method!=='GET'?{'X-Profile-Revision':profileRevision||''}:{}),Authorization:'Bearer '+token,'Content-Type':'application/json'},
+  headers:{...(!localCareers && {'ngrok-skip-browser-warning':'1'}),...(method!=='GET'?{'X-Profile-Revision':profileRevision||''}:{}),Authorization:'Bearer '+token,'Content-Type':'application/json'},
   body:profile===undefined?undefined:JSON.stringify(profile)
  });
  if(!response.ok){
@@ -163,7 +177,7 @@ function menu(parent,items,select){
  parent.firstChild.click();
 }
 function showOpportunities(area){
- let roles=localCareers?[]:[
+ let roles=usesFirebase?[]:[
   ['Computer Vision Annotator','Project-based','Vision','Review object boundaries and label street scenes.'],
   ['Speech Data Reviewer','Project-based','Audio','Review recordings for clarity and transcription accuracy.'],
   ['Robotics Video Reviewer','Project-based','Video','Identify actions in first-person robotics footage.'],
@@ -216,11 +230,11 @@ function showOpportunities(area){
     }
    }
   }
-  if(!grid.children.length && (!localCareers || loaded))grid.append(make('p',roles.length?'No matches. Try another search or specialty.':'No opportunities published yet.'));
+  if(!grid.children.length && (!usesFirebase || loaded))grid.append(make('p',roles.length?'No matches. Try another search or specialty.':'No opportunities published yet.'));
  }
  search.oninput=filter.onchange=draw;
  tools.append(search,filter);
- const status=make('p',localCareers?'Loading opportunities…':'Sample opportunities · Applications are closed');
+ const status=make('p',usesFirebase?'Loading opportunities…':'Sample opportunities · Applications are closed');
  status.setAttribute('role','status');
  const adminArea=make('div','');
  board.append(title,adminArea,status,switches,tools,grid);
@@ -228,9 +242,10 @@ function showOpportunities(area){
  const owner=firebaseAuth?.currentUser;
  async function requestRoles(body,query=''){
   if(!owner || firebaseAuth.currentUser!==owner)throw Error('Sign in again.');
-  const response=await fetch('/api/opportunities'+query,{
+  const response=await fetch(await careersUrl('/api/opportunities'+query),{
+   redirect:'error',credentials:'omit',
    method:body?'POST':'GET',cache:'no-store',
-   headers:{Authorization:'Bearer '+await owner.getIdToken(),'Content-Type':'application/json'},
+   headers:{...(!localCareers && {'ngrok-skip-browser-warning':'1'}),Authorization:'Bearer '+await owner.getIdToken(),'Content-Type':'application/json'},
    body:body?JSON.stringify(body):undefined
   });
   if(!response.ok){
@@ -266,7 +281,7 @@ function showOpportunities(area){
   filter.replaceChildren(new Option('All specialties',''));
   for(const value of [...new Set(roles.map(role=>role[2]))].sort())filter.add(new Option(value,value));
  }
- if(localCareers)requestRoles().then(result=>{
+ if(usesFirebase)requestRoles().then(result=>{
   roles=result.roles.map(role=>[role.title,role.kind,role.specialty,role.description,role]);
   loaded=true;isAdmin=result.admin;status.textContent='';
   if(isAdmin)publishForm();
@@ -331,11 +346,11 @@ function openProfile(user){
     const payload=JSON.stringify(data);
     try {
      if(usesFirebase){
-      const profile=localCareers?data:JSON.parse(JSON.stringify(data,(key,value)=>key==='content'?undefined:value));
+      const profile=data;
       const owner=firebaseAuth.currentUser?.uid;
       const result=await profileRequest('PUT',profile);
       if(firebaseAuth.currentUser?.uid!==owner)return;
-      if(localCareers)profileRevision=result.revision;
+      profileRevision=result.revision;
       el('message').textContent='Profile saved.';
      } else {
       await api('save',data);
