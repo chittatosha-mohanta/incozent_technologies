@@ -18,7 +18,10 @@ const assets = new Set([
 const types = {'.html':'text/html', '.css':'text/css', '.js':'application/javascript',
   '.jpg':'image/jpeg', '.png':'image/png', '.ico':'image/x-icon'};
 
-function createServer(store, auth) {
+function createServer(store, auth, publicOrigin = process.env.CAREERS_PUBLIC_ORIGIN) {
+  const publicHost = publicOrigin ? new URL(publicOrigin).host : null;
+  if (publicHost && publicOrigin !== 'https://' + publicHost) throw Error('Invalid public tunnel origin');
+  const allowedOrigins = new Set(['https://www.incozent.in','https://incozent.in']);
   return http.createServer(async (req, res) => {
     res.setHeader('Cache-Control', 'private, no-store');
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -29,10 +32,21 @@ function createServer(store, auth) {
       res.setHeader('Content-Type', 'application/json');
       res.end(JSON.stringify(data));
     }
-    if (req.headers.host !== host || (req.headers.origin && req.headers.origin !== origin)) return send(403);
+    const remote = publicHost && req.headers.host === publicHost;
+    if (remote) {
+      if (!allowedOrigins.has(req.headers.origin)) return send(403);
+      res.setHeader('Access-Control-Allow-Origin', req.headers.origin);
+      res.setHeader('Vary','Origin');
+    } else if (req.headers.host !== host || (req.headers.origin && req.headers.origin !== origin)) return send(403);
     try {
       const {pathname} = new URL(req.url, origin);
       const roles = pathname === '/api/opportunities';
+      if (remote && !roles && pathname !== '/api/candidate-profile') return send(404);
+      if (remote && req.method === 'OPTIONS') {
+        res.setHeader('Access-Control-Allow-Methods', roles ? 'GET, POST' : 'GET, PUT, DELETE');
+        res.setHeader('Access-Control-Allow-Headers','Authorization, Content-Type, X-Profile-Revision, ngrok-skip-browser-warning');
+        return send(204);
+      }
       if (!roles && pathname !== '/api/candidate-profile') {
         if (!['GET', 'HEAD'].includes(req.method)) return send(405);
         let file = pathname.slice(1) || 'careers.html';
@@ -112,9 +126,13 @@ function createServer(store, auth) {
 
 if (require.main === module) {
   try {
-    const keyFile = process.env.GOOGLE_APPLICATION_CREDENTIALS;
+    const settings = path.join(os.homedir(), '.config', 'incozent');
+    const adminFile = path.join(settings, 'careers-admin-uid');
+    if (!process.env.CAREERS_ADMIN_UID && fs.existsSync(adminFile)) {
+      process.env.CAREERS_ADMIN_UID = fs.readFileSync(adminFile, 'utf8').trim();
+    }
+    const keyFile = process.env.GOOGLE_APPLICATION_CREDENTIALS || path.join(settings, 'firebase-admin.json');
     const keyJson = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
-    if (!keyFile && !keyJson) throw Error('Set GOOGLE_APPLICATION_CREDENTIALS to your private Firebase Admin JSON file.');
     const account = JSON.parse(keyJson || fs.readFileSync(keyFile, 'utf8'));
     if (account.project_id !== 'incozent-1d1b4') throw Error('Use credentials for project incozent-1d1b4.');
     const auth = getAuth(initializeApp({credential: cert(account), projectId: account.project_id}));
@@ -122,7 +140,7 @@ if (require.main === module) {
     process.umask(0o077);
     fs.mkdirSync(directory, {recursive: true, mode: 0o700});
     const store = openStore(path.join(directory, 'students.sqlite'));
-    const server = createServer(store, auth);
+    const server = createServer(store, auth, require('./careers-origin'));
     server.on('close', () => store.close());
     server.on('error', () => { console.error('Could not listen on localhost:8210. Check whether the port is in use.'); process.exitCode = 1; });
     server.listen(8210, '127.0.0.1', () => console.log('Careers portal at ' + origin + '/careers'));
